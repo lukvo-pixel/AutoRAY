@@ -47,6 +47,12 @@ export function WarningLightModal({ light, isOpen, onClose, onSelect, isSelected
       Zap: LucideIcons.Zap,
       Wrench: LucideIcons.Wrench,
       Leaf: LucideIcons.Leaf,
+      Lock: LucideIcons.Lock,
+      Cloud: LucideIcons.Cloud,
+      Lightbulb: LucideIcons.Lightbulb,
+      Key: LucideIcons.Key,
+      Power: LucideIcons.Power,
+      Plug: LucideIcons.Plug,
     };
     return icons[iconName] || null;
   };
@@ -111,7 +117,34 @@ export function WarningLightModal({ light, isOpen, onClose, onSelect, isSelected
             </CardContent>
           </Card>
 
-          {/* Severity & Recommended Action */}
+          {/* Safety Level Card */}
+          <Card className={cn(
+            "border-2 backdrop-blur",
+            light.safetyLevel === "stop_driving"
+              ? "bg-red-500/25 border-red-400/70"
+              : light.safetyLevel === "service_soon"
+              ? "bg-yellow-500/25 border-yellow-400/70"
+              : "bg-green-500/25 border-green-400/70"
+          )}>
+            <CardHeader>
+              <CardTitle className={cn(
+                "text-lg font-bold",
+                light.safetyLevel === "stop_driving"
+                  ? "text-red-300"
+                  : light.safetyLevel === "service_soon"
+                  ? "text-yellow-300"
+                  : "text-green-300"
+              )}>
+                {light.safetyLevel === "stop_driving"
+                  ? "STOP DRIVING"
+                  : light.safetyLevel === "service_soon"
+                  ? "SERVICE SOON"
+                  : "NORMAL OPERATION"}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+
+          {/* Severity & System Info */}
           <div className="grid grid-cols-2 gap-4">
             {/* Severity Card */}
             <Card className="border-white/10 bg-white/5 backdrop-blur">

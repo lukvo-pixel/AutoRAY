@@ -22,6 +22,7 @@ import { CalibrationWizard } from "@/components/calibration-wizard";
 import { FormSection, FormRow } from "@/components/form-section";
 import { WarningLightsChipSelector } from "@/components/warning-lights-chip-selector";
 import { WarningLightGrid } from "@/components/warning-light-grid";
+import { WarningLightGridCategorized } from "@/components/warning-light-grid-categorized";
 import type { WarningLight } from "@shared/schema";
 
 const formatVIN = (value: string): string =>
@@ -899,7 +900,7 @@ export default function VehicleForm() {
                   <FormItem>
                     <FormLabel className="text-white/80">Dashboard Warning Lights</FormLabel>
                     <FormControl>
-                      <WarningLightGrid
+                      <WarningLightGridCategorized
                         selectedLightIds={(field.value || []).map((light: WarningLight) => light.id)}
                         onLightToggle={(lightId: string, name: string) => {
                           const currentLights = (field.value || []) as WarningLight[];
@@ -922,11 +923,11 @@ export default function VehicleForm() {
                           
                           field.onChange(newLights);
                         }}
-                        className="min-h-[400px]"
+                        className="min-h-[600px]"
                       />
                     </FormControl>
                     <p className="text-xs text-white/40 mt-2">
-                      Click any warning light to learn more and select it for your vehicle
+                      Click any warning light to learn more and select it for your vehicle. Use the category headers to expand/collapse sections.
                     </p>
                     <FormMessage />
                   </FormItem>

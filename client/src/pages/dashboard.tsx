@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CollapsibleGlassCard } from "@/components/collapsible-glass-card";
 import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info, ShieldAlert } from "lucide-react";
 import { WarningLightsChipSelector } from "@/components/warning-lights-chip-selector";
+import { WarningLightSummary } from "@/components/warning-light-summary";
 import type { WarningLight } from "@shared/schema";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";

@@ -29,203 +29,119 @@ export type WarningLight = {
 export type WarningLightDefinition = {
   id: string;
   name: string;
-  category: "critical" | "warning" | "info";
+  category: "critical" | "warning" | "info" | "adas" | "hybrid_ev" | "drivetrain" | "body_security" | "lighting";
+  group: string;
   icon: string;
   meaning: string;
   commonCauses: string[];
   severity: 1 | 2 | 3 | 4 | 5;
+  safetyLevel: "stop_driving" | "service_soon" | "normal";
   recommendedAction: string;
   affectsSystem: string;
 };
 
 export const WARNING_LIGHT_DEFINITIONS: WarningLightDefinition[] = [
-  {
-    id: "check_engine",
-    name: "Check Engine",
-    category: "critical",
-    icon: "AlertTriangle",
-    meaning: "Engine control system detected a malfunction that could affect emissions or performance",
-    commonCauses: ["Faulty oxygen sensor", "Loose or missing gas cap", "Catalytic converter issues", "Bad spark plugs", "Engine knock detected"],
-    severity: 4,
-    recommendedAction: "Have the engine scanned with a diagnostic tool to determine the exact issue. Do not ignore as it may affect fuel efficiency and emissions.",
-    affectsSystem: "Engine Control System"
-  },
-  {
-    id: "battery_charging",
-    name: "Battery/Charging",
-    category: "critical",
-    icon: "Battery",
-    meaning: "Charging system is not maintaining proper battery voltage",
-    commonCauses: ["Failed alternator", "Worn serpentine belt", "Bad battery terminals", "Faulty voltage regulator", "Corroded battery connections"],
-    severity: 5,
-    recommendedAction: "Stop driving immediately and have the charging system tested. Risk of complete electrical failure.",
-    affectsSystem: "Electrical System"
-  },
-  {
-    id: "brake_system",
-    name: "Brake System",
-    category: "critical",
-    icon: "AlertCircle",
-    meaning: "Brake system pressure or performance is compromised",
-    commonCauses: ["Low brake fluid", "Worn brake pads", "Air in brake lines", "Failed brake master cylinder", "Brake line leak"],
-    severity: 5,
-    recommendedAction: "Stop immediately and have brakes inspected. Do not drive until brakes are verified safe.",
-    affectsSystem: "Braking System"
-  },
-  {
-    id: "oil_pressure",
-    name: "Oil Pressure",
-    category: "critical",
-    icon: "Droplets",
-    meaning: "Engine oil pressure has dropped below safe operating levels",
-    commonCauses: ["Low oil level", "Oil pump failure", "Worn bearings", "Clogged oil filter", "Faulty pressure sensor"],
-    severity: 5,
-    recommendedAction: "Pull over safely immediately. Check oil level and add if low. Have engine pressure tested if light persists.",
-    affectsSystem: "Lubrication System"
-  },
-  {
-    id: "coolant_temperature",
-    name: "Coolant Temperature",
-    category: "critical",
-    icon: "Thermometer",
-    meaning: "Engine coolant temperature is above safe operating range",
-    commonCauses: ["Low coolant level", "Thermostat failure", "Water pump failure", "Cooling fan malfunction", "Radiator blockage"],
-    severity: 5,
-    recommendedAction: "Pull over safely and turn off the engine immediately. Allow to cool before checking coolant level.",
-    affectsSystem: "Cooling System"
-  },
-  {
-    id: "tire_pressure",
-    name: "Tire Pressure (TPMS)",
-    category: "warning",
-    icon: "Gauge",
-    meaning: "One or more tires have incorrect pressure",
-    commonCauses: ["Under-inflated tires", "Punctured tire", "Temperature change", "Faulty sensor", "Tire leak"],
-    severity: 3,
-    recommendedAction: "Check all tires when safe to do so. Inflate to recommended pressure found on door jamb. Have punctures repaired if needed.",
-    affectsSystem: "Tire System"
-  },
-  {
-    id: "abs",
-    name: "ABS (Anti-lock Braking)",
-    category: "warning",
-    icon: "Shield",
-    meaning: "Anti-lock braking system is malfunctioning",
-    commonCauses: ["ABS sensor failure", "Brake line air", "Faulty ABS module", "Low brake fluid", "Wiring issues"],
-    severity: 3,
-    recommendedAction: "Have ABS system scanned. Vehicle can still brake normally but without anti-lock protection. Safe to drive to service center.",
-    affectsSystem: "Braking System"
-  },
-  {
-    id: "traction_control",
-    name: "Traction Control",
-    category: "warning",
-    icon: "Zap",
-    meaning: "Traction control system is not functioning properly",
-    commonCauses: ["Wheel speed sensor failure", "TCS module issue", "ABS system problem", "Brake fluid low", "Electrical fault"],
-    severity: 3,
-    recommendedAction: "Have the system diagnosed. Vehicle remains safe to drive but may lose traction control assistance.",
-    affectsSystem: "Traction and Stability Control"
-  },
-  {
-    id: "airbag",
-    name: "Airbag (SRS)",
-    category: "critical",
-    icon: "AlertTriangle",
-    meaning: "Supplemental Restraint System airbags are not operational",
-    commonCauses: ["Impact sensor failure", "Airbag module malfunction", "Wiring damage", "Battery disconnect", "Deployment history"],
-    severity: 4,
-    recommendedAction: "Have the SRS system scanned immediately. Airbags may not deploy in a collision. Do not drive extensively.",
-    affectsSystem: "Safety System"
-  },
-  {
-    id: "service_soon",
-    name: "Service Engine Soon",
-    category: "warning",
-    icon: "Wrench",
-    meaning: "Vehicle is due for scheduled maintenance or minor emission issue detected",
-    commonCauses: ["Routine maintenance due", "Minor sensor issue", "Upcoming oil change", "Transmission service", "Minor emission component"],
-    severity: 2,
-    recommendedAction: "Schedule a service appointment. This is typically less urgent than Check Engine but should be addressed within 100-200 miles.",
-    affectsSystem: "Engine Management"
-  },
-  {
-    id: "transmission_temperature",
-    name: "Transmission Temperature",
-    category: "warning",
-    icon: "Thermometer",
-    meaning: "Transmission fluid temperature is above normal operating range",
-    commonCauses: ["Low transmission fluid", "Transmission overuse (towing)", "Cooling system failure", "Torque converter issue", "Blocked transmission cooler"],
-    severity: 4,
-    recommendedAction: "Reduce load if towing or carrying heavy cargo. Check transmission fluid level. Have transmission cooler checked.",
-    affectsSystem: "Transmission System"
-  },
-  {
-    id: "eco_mode",
-    name: "ECO Mode",
-    category: "info",
-    icon: "Leaf",
-    meaning: "Eco/fuel-saving mode is activated",
-    commonCauses: ["Driver activated feature", "System automatic activation", "Fuel economy mode selected"],
-    severity: 1,
-    recommendedAction: "This is an informational light. Eco mode reduces performance to improve fuel economy. Deactivate if more power is needed.",
-    affectsSystem: "Fuel Economy System"
-  },
-  {
-    id: "cruise_control",
-    name: "Cruise Control",
-    category: "info",
-    icon: "Zap",
-    meaning: "Cruise control system is not available",
-    commonCauses: ["System deactivated", "Brake applied", "Insufficient speed", "System malfunction"],
-    severity: 2,
-    recommendedAction: "Check that brake is not applied and speed is above minimum threshold. Have system scanned if light persists.",
-    affectsSystem: "Cruise Control System"
-  },
-  {
-    id: "power_steering",
-    name: "Power Steering",
-    category: "warning",
-    icon: "Zap",
-    meaning: "Power steering assist has failed or is degraded",
-    commonCauses: ["Low power steering fluid", "Pump failure", "Belt failure", "Electrical fault", "Steering sensor issue"],
-    severity: 3,
-    recommendedAction: "Check power steering fluid level. You can still steer but it will require more effort. Have pump checked if fluid is low.",
-    affectsSystem: "Steering System"
-  },
-  {
-    id: "fuel_level",
-    name: "Fuel Level (Low)",
-    category: "warning",
-    icon: "AlertCircle",
-    meaning: "Fuel tank level is critically low",
-    commonCauses: ["Low fuel level", "Faulty fuel gauge sender", "Fuel leak"],
-    severity: 2,
-    recommendedAction: "Refuel as soon as possible. Running out of fuel can damage fuel pump. If light appears after refueling, have gauge sender checked.",
-    affectsSystem: "Fuel System"
-  },
-  {
-    id: "engine_temperature",
-    name: "Engine Temperature",
-    category: "critical",
-    icon: "Thermometer",
-    meaning: "Engine temperature is critical",
-    commonCauses: ["Overheating", "Cooling system failure", "Broken thermostat", "Fans not running"],
-    severity: 5,
-    recommendedAction: "Stop immediately and let engine cool. Do not continue driving. Check coolant level and cooling system.",
-    affectsSystem: "Cooling System"
-  },
-  {
-    id: "stability_control",
-    name: "Stability Control",
-    category: "warning",
-    icon: "AlertTriangle",
-    meaning: "Electronic stability control system is not functioning",
-    commonCauses: ["Wheel speed sensor fault", "Stability control module issue", "ABS system problem", "Electrical fault"],
-    severity: 3,
-    recommendedAction: "Have the stability control system scanned. Exercise caution in slippery conditions. Safe to drive to service center.",
-    affectsSystem: "Stability Control System"
-  },
+  // CRITICAL CATEGORY (Red - 16 lights)
+  { id: "check_engine", name: "Check Engine", category: "critical", group: "Engine Control", icon: "AlertTriangle", meaning: "Engine control system detected a malfunction that could affect emissions or performance", commonCauses: ["Faulty oxygen sensor", "Loose or missing gas cap", "Catalytic converter issues", "Bad spark plugs", "Engine knock detected"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Have the engine scanned with a diagnostic tool to determine the exact issue. Do not ignore as it may affect fuel efficiency and emissions.", affectsSystem: "Engine Control System" },
+  { id: "battery_charging", name: "Battery/Alternator", category: "critical", group: "Electrical", icon: "Battery", meaning: "Charging system is not maintaining proper battery voltage", commonCauses: ["Failed alternator", "Worn serpentine belt", "Bad battery terminals", "Faulty voltage regulator", "Corroded battery connections"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Stop driving immediately and have the charging system tested. Risk of complete electrical failure.", affectsSystem: "Electrical System" },
+  { id: "brake_system", name: "Brake System Warning", category: "critical", group: "Braking System", icon: "AlertCircle", meaning: "Brake system pressure or performance is compromised", commonCauses: ["Low brake fluid", "Worn brake pads", "Air in brake lines", "Failed brake master cylinder", "Brake line leak"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Stop immediately and have brakes inspected. Do not drive until brakes are verified safe.", affectsSystem: "Braking System" },
+  { id: "oil_pressure", name: "Oil Pressure", category: "critical", group: "Engine Lubrication", icon: "Droplets", meaning: "Engine oil pressure has dropped below safe operating levels", commonCauses: ["Low oil level", "Oil pump failure", "Worn bearings", "Clogged oil filter", "Faulty pressure sensor"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Pull over safely immediately. Check oil level and add if low. Have engine pressure tested if light persists.", affectsSystem: "Lubrication System" },
+  { id: "engine_overtemp", name: "Engine Overheat", category: "critical", group: "Engine Cooling", icon: "Thermometer", meaning: "Engine temperature is above safe operating range", commonCauses: ["Low coolant level", "Thermostat failure", "Water pump failure", "Cooling fan malfunction", "Radiator blockage"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Pull over safely and turn off the engine immediately. Allow to cool before checking coolant level.", affectsSystem: "Cooling System" },
+  { id: "coolant_low", name: "Coolant Level Low", category: "critical", group: "Engine Cooling", icon: "AlertTriangle", meaning: "Engine coolant level has dropped below safe minimum", commonCauses: ["Coolant leak", "Evaporation", "Faulty sensor", "Head gasket leak", "Water pump seal failure"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Stop and add coolant when engine is cool. Identify and fix any leaks. Do not continue driving with low coolant.", affectsSystem: "Cooling System" },
+  { id: "engine_malfunction", name: "Engine Malfunction", category: "critical", group: "Engine Control", icon: "AlertTriangle", meaning: "Serious engine malfunction detected by control module", commonCauses: ["Multiple sensor failures", "Ignition system issues", "Fuel injection problems", "Compression loss", "Exhaust system damage"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Have engine fully scanned with diagnostic computer. Severe engine damage possible if ignored.", affectsSystem: "Engine Management System" },
+  { id: "low_oil_level", name: "Low Oil Level", category: "critical", group: "Engine Lubrication", icon: "Droplets", meaning: "Engine oil level is below minimum safe level", commonCauses: ["Oil leak", "Normal consumption", "Burned oil", "Overfilled previously", "Faulty gauge"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Add oil immediately at safe location. If level drops frequently, inspect for leaks. Engine damage risk with low oil.", affectsSystem: "Lubrication System" },
+  { id: "abs_fault", name: "ABS Fault", category: "critical", group: "Braking System", icon: "Shield", meaning: "Anti-lock braking system has a critical fault", commonCauses: ["ABS sensor failure", "Brake line air", "Faulty ABS module", "Low brake fluid", "Wiring issues"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Have ABS system scanned. Vehicle can still brake normally but without anti-lock protection. Seek service soon.", affectsSystem: "Braking System" },
+  { id: "airbag", name: "Airbag/SRS", category: "critical", group: "Safety Systems", icon: "AlertTriangle", meaning: "Supplemental Restraint System airbags are not operational", commonCauses: ["Impact sensor failure", "Airbag module malfunction", "Wiring damage", "Battery disconnect", "Deployment history"], severity: 5, safetyLevel: "service_soon", recommendedAction: "Have the SRS system scanned immediately. Airbags may not deploy in a collision. Do not drive extensively.", affectsSystem: "Safety System" },
+  { id: "steering_lock", name: "Steering Lock Warning", category: "critical", group: "Steering", icon: "Lock", meaning: "Power steering lock or immobilizer system activated abnormally", commonCauses: ["Faulty power steering motor", "Immobilizer glitch", "Steering column sensor", "Electrical fault", "Security system error"], severity: 4, safetyLevel: "stop_driving", recommendedAction: "Stop driving and have steering system checked immediately. Steering may be locked or partially disabled.", affectsSystem: "Steering System" },
+  { id: "brake_pad_wear", name: "Brake Pad Wear", category: "critical", group: "Braking System", icon: "AlertCircle", meaning: "Brake pads have worn below safe operating thickness", commonCauses: ["Normal wear and tear", "Aggressive braking style", "Faulty brake pad sensor", "Worn rotors", "Brake fluid contamination"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Have brake pads replaced soon. Continued driving will damage rotors and reduce braking performance.", affectsSystem: "Braking System" },
+  { id: "ebd_fault", name: "EBD Fault", category: "critical", group: "Braking System", icon: "AlertTriangle", meaning: "Electronic Brake force Distribution system has failed", commonCauses: ["ABS module issue", "Wheel speed sensor", "Brake fluid pressure", "Electrical fault", "Sensor wiring damage"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Have EBD system diagnosed. Braking may be unbalanced. Avoid aggressive braking and seek service.", affectsSystem: "Braking System" },
+  { id: "transmission_overheat", name: "Transmission Overheat", category: "critical", group: "Transmission", icon: "Thermometer", meaning: "Transmission fluid temperature critically high", commonCauses: ["Low transmission fluid", "Transmission overuse (towing)", "Cooling system failure", "Torque converter issue", "Blocked transmission cooler"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Stop driving immediately and let transmission cool. Reduce load if towing. Have transmission checked for damage.", affectsSystem: "Transmission System" },
+  { id: "transmission_fault", name: "Transmission Fault", category: "critical", group: "Transmission", icon: "AlertTriangle", meaning: "Transmission control module detected a serious malfunction", commonCauses: ["Shift solenoid failure", "Internal transmission wear", "Transmission fluid low/dirty", "Electrical fault", "Torque converter issue"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Avoid aggressive driving and seek immediate service. Do not tow or carry heavy loads.", affectsSystem: "Transmission System" },
+  { id: "hybrid_ev_fault", name: "Hybrid/EV System Fault", category: "critical", group: "Hybrid/EV", icon: "Zap", meaning: "Hybrid or electric system has detected a critical fault", commonCauses: ["Battery pack failure", "Inverter malfunction", "Motor winding issue", "High voltage connection", "Control module error"], severity: 5, safetyLevel: "stop_driving", recommendedAction: "Vehicle may enter limp mode. Seek immediate professional service. Do not attempt DIY repairs.", affectsSystem: "Hybrid/EV System" },
+
+  // WARNING CATEGORY (Yellow - 18 lights)
+  { id: "tire_pressure", name: "TPMS", category: "warning", group: "Tire System", icon: "Gauge", meaning: "One or more tires have incorrect pressure", commonCauses: ["Under-inflated tires", "Punctured tire", "Temperature change", "Faulty sensor", "Tire leak"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Check all tires when safe to do so. Inflate to recommended pressure found on door jamb. Have punctures repaired if needed.", affectsSystem: "Tire System" },
+  { id: "traction_control", name: "Traction Control", category: "warning", group: "Traction/Stability", icon: "Zap", meaning: "Traction control system is not functioning properly", commonCauses: ["Wheel speed sensor failure", "TCS module issue", "ABS system problem", "Brake fluid low", "Electrical fault"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have the system diagnosed. Vehicle remains safe to drive but may lose traction control assistance.", affectsSystem: "Traction and Stability Control" },
+  { id: "stability_control", name: "Stability Control", category: "warning", group: "Traction/Stability", icon: "AlertTriangle", meaning: "Electronic stability control system is not functioning", commonCauses: ["Wheel speed sensor fault", "Stability control module issue", "ABS system problem", "Electrical fault"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have the stability control system scanned. Exercise caution in slippery conditions. Safe to drive to service center.", affectsSystem: "Stability Control System" },
+  { id: "hill_descent_control", name: "Hill Descent Control", category: "warning", group: "Traction/Stability", icon: "AlertTriangle", meaning: "Hill descent control system has a fault", commonCauses: ["ABS system issue", "Wheel speed sensor", "Brake pressure problem", "Electrical fault", "Module malfunction"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Vehicle can still operate but hill descent control unavailable. Use caution on steep descents.", affectsSystem: "Stability Control System" },
+  { id: "suspension_warning", name: "Suspension Warning", category: "warning", group: "Suspension", icon: "AlertCircle", meaning: "Suspension system malfunction detected", commonCauses: ["Shock absorber failure", "Spring damage", "Height sensor fault", "Air suspension leak", "Compressor issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have suspension system inspected. Vehicle handling may be compromised. Avoid rough roads.", affectsSystem: "Suspension System" },
+  { id: "chassis_control", name: "Chassis Control", category: "warning", group: "Chassis", icon: "AlertTriangle", meaning: "Chassis control system malfunction", commonCauses: ["Sensor failure", "Control module issue", "Electrical fault", "Wiring damage", "Software glitch"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have chassis control module scanned. Vehicle handling stability affected. Seek service.", affectsSystem: "Chassis Control System" },
+  { id: "mass_airflow", name: "Mass Airflow Sensor", category: "warning", group: "Engine Control", icon: "AlertTriangle", meaning: "Mass air flow sensor detected malfunction", commonCauses: ["Sensor contamination", "Broken sensor wire", "Air intake leak", "Engine control fault", "Fuel injection issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have sensor cleaned or replaced. Poor fuel economy and performance expected. Service soon.", affectsSystem: "Engine Management System" },
+  { id: "diesel_glow_plug", name: "Diesel Glow Plug", category: "warning", group: "Engine Diesel", icon: "Zap", meaning: "Diesel glow plug system has a fault (diesel engines only)", commonCauses: ["Faulty glow plug", "Glow plug relay failure", "Wiring issue", "Control module fault", "Low battery"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Vehicle can still operate. Cold starting may be difficult. Have glow plug system checked.", affectsSystem: "Diesel Engine System" },
+  { id: "dpf_warning", name: "DPF Warning", category: "warning", group: "Emissions", icon: "AlertTriangle", meaning: "Diesel Particulate Filter is clogged or needs regeneration", commonCauses: ["Soot buildup", "Regeneration needed", "Sensor fault", "Fuel quality issue", "Frequent short trips"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Drive at highway speeds to regenerate filter. If persistent, have DPF cleaned or replaced.", affectsSystem: "Emission System" },
+  { id: "def_low", name: "DEF/AdBlue Low", category: "warning", group: "Emissions", icon: "AlertCircle", meaning: "Diesel Exhaust Fluid (DEF) level is low (diesel engines)", commonCauses: ["Low DEF level", "Tank leak", "Sensor fault", "Normal consumption"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Refill DEF tank at convenience. Without DEF, vehicle may not start or run.", affectsSystem: "Emission System" },
+  { id: "fuel_level_low", name: "Fuel Level Low", category: "warning", group: "Fuel System", icon: "AlertCircle", meaning: "Fuel tank level is critically low", commonCauses: ["Low fuel level", "Faulty fuel gauge sender", "Fuel leak"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Refuel as soon as possible. Running out of fuel can damage fuel pump. If light appears after refueling, have gauge sender checked.", affectsSystem: "Fuel System" },
+  { id: "washer_fluid_low", name: "Washer Fluid Low", category: "warning", group: "Visibility", icon: "AlertCircle", meaning: "Windshield washer fluid reservoir is low", commonCauses: ["Low fluid level", "Leak in system", "Frequent use"], severity: 1, safetyLevel: "normal", recommendedAction: "Refill windshield washer fluid at next convenience. This is not urgent.", affectsSystem: "Windshield Cleaning System" },
+  { id: "power_steering_fluid", name: "Power Steering Fluid Low", category: "warning", group: "Steering", icon: "AlertTriangle", meaning: "Power steering fluid level is low", commonCauses: ["Low power steering fluid", "Pump leak", "Belt wear", "Electrical fault", "Steering sensor issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Check power steering fluid level. Add fluid if low. Steering effort will increase without power steering.", affectsSystem: "Steering System" },
+  { id: "catalytic_converter", name: "Catalytic Converter Warning", category: "warning", group: "Emissions", icon: "AlertTriangle", meaning: "Catalytic converter system malfunction", commonCauses: ["Cat converter clogged", "Oxygen sensor failure", "Engine running rich", "Misfiring engine", "System overtemp"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have catalytic converter and oxygen sensors checked. Avoid idling. Repair needed soon.", affectsSystem: "Emission System" },
+  { id: "exhaust_overtemp", name: "Exhaust Overtemperature", category: "warning", group: "Emissions", icon: "Thermometer", meaning: "Exhaust system temperature critically high", commonCauses: ["Catalytic converter blockage", "Rich fuel mixture", "Engine misfire", "Faulty oxygen sensor", "Cooling system issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Reduce driving until checked. Have exhaust and oxygen sensors inspected. Avoid idling.", affectsSystem: "Emission System" },
+  { id: "emission_system", name: "Emission System Warning", category: "warning", group: "Emissions", icon: "AlertTriangle", meaning: "Emission control system detected a fault", commonCauses: ["EGR valve failure", "Oxygen sensor fault", "EVAP system leak", "Fuel pressure regulator", "Control module error"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have emission system scanned. Vehicle is safe to drive but needs service soon.", affectsSystem: "Emission System" },
+  { id: "hv_battery_temp", name: "High Voltage Battery Temp", category: "warning", group: "Hybrid/EV", icon: "Thermometer", meaning: "Hybrid/EV battery temperature is elevated", commonCauses: ["Excessive charging", "Heavy acceleration", "Ambient temperature", "Battery pack aging", "Thermal management fault"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Allow battery to cool by reducing driving. Have battery management system checked if persistent.", affectsSystem: "Hybrid/EV Battery System" },
+  { id: "charging_cable", name: "Charging Cable Connected", category: "warning", group: "Hybrid/EV", icon: "Zap", meaning: "Charging cable still connected (should disconnect before driving)", commonCauses: ["Cable left in socket", "Connector stuck", "Sensor fault", "Driver oversight"], severity: 2, safetyLevel: "normal", recommendedAction: "Disconnect charging cable before driving. Cannot charge while driving. Vehicle may not operate with cable connected.", affectsSystem: "Charging System" },
+
+  // INFO CATEGORY (Green/Blue - 16 lights)
+  { id: "eco_mode", name: "ECO Mode", category: "info", group: "Drive Modes", icon: "Leaf", meaning: "Eco/fuel-saving mode is activated", commonCauses: ["Driver activated feature", "System automatic activation", "Fuel economy mode selected"], severity: 1, safetyLevel: "normal", recommendedAction: "This is an informational light. Eco mode reduces performance to improve fuel economy. Deactivate if more power is needed.", affectsSystem: "Fuel Economy System" },
+  { id: "sport_mode", name: "Sport Mode", category: "info", group: "Drive Modes", icon: "Zap", meaning: "Sport/high performance mode is activated", commonCauses: ["Driver activated feature", "System automatic activation", "Performance mode selected"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Sport mode increases engine responsiveness and transmission shift points. Fuel economy reduced.", affectsSystem: "Engine Management System" },
+  { id: "ev_mode", name: "EV Mode", category: "info", group: "Hybrid/EV Modes", icon: "Zap", meaning: "Electric vehicle mode is active (hybrid only)", commonCauses: ["Driver activated", "Automatic activation", "Sufficient battery charge"], severity: 1, safetyLevel: "normal", recommendedAction: "Vehicle running on electric power only. Range limited by battery state of charge.", affectsSystem: "Hybrid/EV System" },
+  { id: "snow_mode", name: "Snow Mode", category: "info", group: "Drive Modes", icon: "Cloud", meaning: "Snow/ice traction mode is activated", commonCauses: ["Driver activated", "Automatic activation", "Cold weather conditions"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Snow mode optimizes for slippery conditions. Deactivate for normal conditions.", affectsSystem: "Traction Control System" },
+  { id: "awd_active", name: "4WD/AWD Active", category: "info", group: "Drivetrain", icon: "Zap", meaning: "All-wheel drive or 4-wheel drive system is engaged", commonCauses: ["Driver activated", "Automatic activation", "Slippery conditions"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. All wheels are powered. Fuel economy reduced. Disengage for normal highway driving.", affectsSystem: "Drivetrain System" },
+  { id: "diff_lock", name: "Differential Lock", category: "info", group: "Drivetrain", icon: "Lock", meaning: "Differential lock is engaged (4WD vehicles)", commonCauses: ["Driver activated", "Off-road mode selected"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Locking differential for maximum traction. Disable for highway driving to prevent tire wear.", affectsSystem: "Drivetrain System" },
+  { id: "headlights_on", name: "Headlights On", category: "info", group: "Lighting", icon: "Lightbulb", meaning: "Headlights are currently activated", commonCauses: ["Driver activated", "Automatic daytime running", "Auto lights enabled"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational only. Headlights are on. Turn off to preserve battery when not needed.", affectsSystem: "Lighting System" },
+  { id: "high_beams", name: "High Beams", category: "info", group: "Lighting", icon: "Lightbulb", meaning: "High beam headlights are activated", commonCauses: ["Driver activated", "High beam lever pulled"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. High beams provide greater visibility. Lower for approaching traffic.", affectsSystem: "Lighting System" },
+  { id: "front_fog", name: "Front Fog Lights", category: "info", group: "Lighting", icon: "Cloud", meaning: "Front fog lights are turned on", commonCauses: ["Driver activated", "Weather conditions", "Manual control"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Use only in fog or heavy rain. Turn off in normal weather to preserve battery.", affectsSystem: "Lighting System" },
+  { id: "rear_fog", name: "Rear Fog Lights", category: "info", group: "Lighting", icon: "Cloud", meaning: "Rear fog lights are turned on", commonCauses: ["Driver activated", "Weather conditions", "Manual control"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Use only in heavy fog. Turn off in normal visibility to avoid glare for others.", affectsSystem: "Lighting System" },
+  { id: "drl", name: "Daytime Running Lights", category: "info", group: "Lighting", icon: "Lightbulb", meaning: "Daytime running lights (DRL) are active", commonCauses: ["Automatic activation", "Driver control", "Vehicle running"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. DRLs improve visibility during day. Automatically controlled on most vehicles.", affectsSystem: "Lighting System" },
+  { id: "cruise_control", name: "Cruise Control", category: "info", group: "Convenience", icon: "Gauge", meaning: "Cruise control system is not available or is inactive", commonCauses: ["System deactivated", "Brake applied", "Insufficient speed", "System malfunction"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Check that brake is not applied and speed is above minimum threshold.", affectsSystem: "Cruise Control System" },
+  { id: "adaptive_cruise", name: "Adaptive Cruise Control", category: "info", group: "Convenience", icon: "Gauge", meaning: "Adaptive cruise control is active", commonCauses: ["Driver activated", "System engagement"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Adaptive cruise maintains distance from vehicle ahead. Monitor traffic conditions.", affectsSystem: "Adaptive Cruise Control System" },
+  { id: "speed_limiter", name: "Speed Limiter", category: "info", group: "Convenience", icon: "AlertCircle", meaning: "Speed limiter is active", commonCauses: ["Driver activated", "Speed limit set"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Vehicle speed is limited to set value. Deactivate when needed.", affectsSystem: "Engine Management System" },
+  { id: "key_not_detected", name: "Key Not Detected", category: "info", group: "Security", icon: "Key", meaning: "Vehicle key fob is not detected by the system", commonCauses: ["Key left outside vehicle", "Weak battery in key", "Key range issue", "Sensor fault"], severity: 2, safetyLevel: "normal", recommendedAction: "Informational. Check key fob is with you. Engine stop/start features may not work.", affectsSystem: "Security System" },
+  { id: "key_battery_low", name: "Key Battery Low", category: "info", group: "Security", icon: "Battery", meaning: "Smart key fob battery is low", commonCauses: ["Low battery charge", "Frequent use", "Age of battery"], severity: 1, safetyLevel: "normal", recommendedAction: "Replace key fob battery soon. Key may not work reliably. Batteries typically last 3-4 years.", affectsSystem: "Security System" },
+
+  // ADAS CATEGORY (Blue - 11 lights)
+  { id: "lane_departure_alert", name: "Lane Departure Alert", category: "adas", group: "Lane Control", icon: "AlertTriangle", meaning: "Lane departure warning system has a fault", commonCauses: ["Camera calibration issue", "Sensor failure", "Software glitch", "Windshield obstruction"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Have camera system and lane detection calibrated. Vehicle remains safe to drive.", affectsSystem: "ADAS System" },
+  { id: "lane_keep_assist", name: "Lane Keep Assist", category: "adas", group: "Lane Control", icon: "AlertTriangle", meaning: "Lane keeping assist system malfunction", commonCauses: ["Camera fault", "Steering motor issue", "Sensor misalignment", "Software error"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Have lane assist system scanned and recalibrated. Manual steering required if system down.", affectsSystem: "ADAS System" },
+  { id: "forward_collision", name: "Forward Collision Alert", category: "adas", group: "Collision Prevention", icon: "AlertTriangle", meaning: "Forward collision warning system has a fault", commonCauses: ["Radar blocked", "Sensor contamination", "Electrical issue", "Software glitch"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Clean front radar/camera. If persists, have system scanned. Maintain greater following distance.", affectsSystem: "ADAS System" },
+  { id: "auto_emergency_brake_disabled", name: "Automatic Emergency Braking Disabled", category: "adas", group: "Collision Prevention", icon: "AlertTriangle", meaning: "Automatic emergency braking system is disabled", commonCauses: ["System fault", "Driver disabled", "System override", "Sensor issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Re-enable AEB through settings if intentionally disabled. Have system checked if fault.", affectsSystem: "ADAS System" },
+  { id: "blind_spot", name: "Blind Spot Monitoring", category: "adas", group: "Awareness", icon: "AlertTriangle", meaning: "Blind spot monitoring system malfunction", commonCauses: ["Rear sensor failure", "Electrical fault", "Camera damage", "Calibration issue"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Have blind spot sensors checked and recalibrated. Use mirrors for additional awareness.", affectsSystem: "ADAS System" },
+  { id: "rear_cross_traffic", name: "Rear Cross Traffic Warning", category: "adas", group: "Awareness", icon: "AlertTriangle", meaning: "Rear cross-traffic alert system has a fault", commonCauses: ["Rear sensor failure", "Calibration issue", "Electrical problem", "Software glitch"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Have system recalibrated. Check for rear bumper damage. Use caution in parking lots.", affectsSystem: "ADAS System" },
+  { id: "parking_sensor_fault", name: "Parking Sensor Fault", category: "adas", group: "Parking", icon: "AlertTriangle", meaning: "Parking sensor system malfunction", commonCauses: ["Sensor contamination", "Electrical issue", "Transducer failure", "Wiring damage"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Clean sensors or have replaced. Manual parking may be needed. Backup camera recommended.", affectsSystem: "Parking Assist System" },
+  { id: "camera_fault", name: "Camera System Fault", category: "adas", group: "Sensors", icon: "AlertTriangle", meaning: "ADAS camera system has a critical fault", commonCauses: ["Camera damage", "Electrical failure", "Calibration loss", "Connector issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have camera recalibrated or replaced. Many ADAS features disabled without functioning camera.", affectsSystem: "ADAS System" },
+  { id: "radar_blocked", name: "Radar Blocked", category: "adas", group: "Sensors", icon: "AlertTriangle", meaning: "Radar sensor is blocked or obstructed", commonCauses: ["Mud/debris on radar", "Snow/ice buildup", "Bumper damage", "Sensor misalignment"], severity: 2, safetyLevel: "normal", recommendedAction: "Clean front bumper area where radar is located. Remove any snow, mud, or debris.", affectsSystem: "ADAS Radar" },
+  { id: "lidar_blocked", name: "Lidar Blocked", category: "adas", group: "Sensors", icon: "AlertTriangle", meaning: "LiDAR sensor is blocked or malfunctioning", commonCauses: ["Sensor contamination", "Electrical fault", "Calibration lost", "Water damage"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Clean LiDAR sensor. If persists, have system recalibrated or replaced.", affectsSystem: "ADAS LiDAR" },
+  { id: "adas_disabled", name: "ADAS Disabled", category: "adas", group: "System Status", icon: "AlertTriangle", meaning: "Advanced Driver Assistance Systems are disabled", commonCauses: ["System fault", "Driver disabled", "Extreme weather", "Calibration needed"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Check if intentionally disabled through settings. Have system recalibrated or scanned for faults.", affectsSystem: "ADAS System" },
+
+  // HYBRID/EV CATEGORY (Orange - 9 lights)
+  { id: "hv_battery_fault", name: "High Voltage Battery Fault", category: "hybrid_ev", group: "Battery System", icon: "Zap", meaning: "High voltage battery system has detected a fault", commonCauses: ["Cell imbalance", "BMS fault", "Connection issue", "Temperature sensor", "Battery aging"], severity: 4, safetyLevel: "service_soon", recommendedAction: "Seek immediate service. Vehicle may have reduced power or enter limp mode. Do not charge.", affectsSystem: "Hybrid/EV Battery System" },
+  { id: "inverter_cooling", name: "Inverter Cooling Fault", category: "hybrid_ev", group: "Power Electronics", icon: "Thermometer", meaning: "Inverter cooling system malfunction", commonCauses: ["Coolant leak", "Pump failure", "Fan malfunction", "Sensor fault", "Electrical issue"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Vehicle may overheat. Reduce power demand. Seek service soon. Avoid towing or heavy acceleration.", affectsSystem: "Hybrid/EV Power System" },
+  { id: "battery_cooling", name: "Battery Cooling Fault", category: "hybrid_ev", group: "Battery System", icon: "Thermometer", meaning: "Battery thermal management system has failed", commonCauses: ["Coolant leak", "Pump failure", "Fan malfunction", "Sensor fault"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Battery may overheat. Reduce power usage. Allow battery to cool. Seek service soon.", affectsSystem: "Hybrid/EV Battery System" },
+  { id: "motor_overheat", name: "Motor Overheat", category: "hybrid_ev", group: "Electric Motor", icon: "Thermometer", meaning: "Electric motor temperature is critically high", commonCauses: ["Heavy acceleration", "Continuous high power", "Cooling system fault", "Ambient temperature"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Reduce power demand and allow motor to cool. Avoid aggressive acceleration and towing.", affectsSystem: "Hybrid/EV Motor System" },
+  { id: "regen_braking_limited", name: "Regenerative Braking Limited", category: "hybrid_ev", group: "Braking", icon: "AlertCircle", meaning: "Regenerative braking system is limited or disabled", commonCauses: ["Battery full", "Temperature too low", "System fault", "Motor issue"], severity: 2, safetyLevel: "normal", recommendedAction: "Regenerative braking temporarily unavailable. Normal braking still works. Battery may be fully charged.", affectsSystem: "Hybrid/EV Braking System" },
+  { id: "power_reduction", name: "Power Reduction (Turtle Mode)", category: "hybrid_ev", group: "Power Management", icon: "AlertTriangle", meaning: "Vehicle has entered power reduction mode for safety", commonCauses: ["Battery low", "Temperature extreme", "System fault", "Overload condition"], severity: 2, safetyLevel: "normal", recommendedAction: "Vehicle operating at reduced power. Charge battery or allow to cool. Avoid heavy driving.", affectsSystem: "Hybrid/EV System" },
+  { id: "charging_progress", name: "Charging in Progress", category: "hybrid_ev", group: "Charging", icon: "Zap", meaning: "Vehicle is currently charging the battery", commonCauses: ["Plugged into charger", "DC charging active", "Normal charging cycle"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Vehicle is charging. Do not drive while plugged in. Monitor charge level.", affectsSystem: "Charging System" },
+  { id: "fast_charging", name: "Fast Charging", category: "hybrid_ev", group: "Charging", icon: "Zap", meaning: "DC fast charging is active", commonCauses: ["DC charging station", "Quick charge mode", "High power charging"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Using fast charging. May generate heat. Battery temperature monitored.", affectsSystem: "Charging System" },
+  { id: "charging_port_connected", name: "Charging Port Connected", category: "hybrid_ev", group: "Charging", icon: "Plug", meaning: "Charging cable is connected and ready", commonCauses: ["Cable plugged in", "Awaiting charge start", "Manual connection"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Cable is connected. Select charging mode or press start button.", affectsSystem: "Charging System" },
+
+  // DRIVETRAIN CATEGORY (Gray - 7 lights)
+  { id: "air_suspension", name: "Air Suspension Fault", category: "drivetrain", group: "Suspension", icon: "AlertTriangle", meaning: "Air suspension system has a malfunction", commonCauses: ["Air spring leak", "Compressor failure", "Sensor fault", "Electrical issue", "Valve malfunction"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Vehicle may lower. Have suspension inspected. Avoid rough roads. Seek service soon.", affectsSystem: "Air Suspension System" },
+  { id: "4wd_low", name: "4WD Low", category: "drivetrain", group: "4WD System", icon: "Zap", meaning: "4-wheel drive low range engaged (4WD vehicles)", commonCauses: ["Driver activated", "Off-road mode", "Manual engagement"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Low range engaged for maximum torque. Use for off-road or extreme terrain only.", affectsSystem: "4WD System" },
+  { id: "4wd_high", name: "4WD High", category: "drivetrain", group: "4WD System", icon: "Zap", meaning: "4-wheel drive high range engaged", commonCauses: ["Driver activated", "All-terrain mode"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. High range 4WD engaged. Use for normal road driving in difficult conditions.", affectsSystem: "4WD System" },
+  { id: "diff_lock_warning", name: "Differential Lock Warning", category: "drivetrain", group: "Drivetrain", icon: "AlertTriangle", meaning: "Differential lock system has a fault", commonCauses: ["Actuator failure", "Electrical issue", "Sensor fault", "Control module error"], severity: 2, safetyLevel: "service_soon", recommendedAction: "Differential lock may not engage properly. Use caution in off-road situations. Seek service.", affectsSystem: "Drivetrain System" },
+  { id: "drivetrain_malfunction", name: "Drivetrain Malfunction", category: "drivetrain", group: "Drivetrain", icon: "AlertTriangle", meaning: "Drivetrain control module detected a problem", commonCauses: ["Transmission issue", "Transfer case problem", "Electrical fault", "Sensor failure"], severity: 3, safetyLevel: "service_soon", recommendedAction: "Have drivetrain system scanned. Vehicle may enter limp mode. Avoid towing.", affectsSystem: "Drivetrain System" },
+  { id: "trailer_tow_mode", name: "Trailer Tow Mode", category: "drivetrain", group: "Towing", icon: "AlertCircle", meaning: "Trailer tow mode is active", commonCauses: ["Driver activated", "Towing detected", "Manual selection"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Tow mode optimizes transmission and cooling for towing. Monitor trailer lights.", affectsSystem: "Transmission System" },
+  { id: "trailer_fault", name: "Trailer Wiring Fault", category: "drivetrain", group: "Towing", icon: "AlertTriangle", meaning: "Trailer electrical connection issue", commonCauses: ["Connector corrosion", "Wiring damage", "Blown fuse", "Trailer light failure"], severity: 2, safetyLevel: "normal", recommendedAction: "Check trailer connector and wiring. Ensure lights work. Have connector cleaned if corroded.", affectsSystem: "Trailer Lighting System" },
+
+  // BODY/SECURITY CATEGORY (Purple - 6 lights)
+  { id: "door_open", name: "Door Open", category: "body_security", group: "Body", icon: "AlertTriangle", meaning: "One or more doors are not fully closed", commonCauses: ["Door not latched", "Latch mechanism failure", "Sensor fault", "Freezing latch"], severity: 2, safetyLevel: "normal", recommendedAction: "Check all doors are fully closed. If light persists, have door latch inspected.", affectsSystem: "Door Lock System" },
+  { id: "hood_open", name: "Hood Open", category: "body_security", group: "Body", icon: "AlertTriangle", meaning: "Hood is not fully closed or latched", commonCauses: ["Hood not latched", "Latch failure", "Sensor fault", "Wind force"], severity: 2, safetyLevel: "stop_driving", recommendedAction: "Pull over safely and close hood. Do not drive with hood open due to visibility/safety hazard.", affectsSystem: "Hood Latch System" },
+  { id: "trunk_open", name: "Trunk Open", category: "body_security", group: "Body", icon: "AlertTriangle", meaning: "Trunk or rear hatch is not fully closed", commonCauses: ["Trunk not latched", "Latch failure", "Sensor fault", "Heavy load"], severity: 2, safetyLevel: "normal", recommendedAction: "Close trunk fully. If light persists, have latch mechanism inspected.", affectsSystem: "Trunk Latch System" },
+  { id: "convertible_roof", name: "Convertible Roof Not Secured", category: "body_security", group: "Body", icon: "AlertTriangle", meaning: "Convertible top is not fully secured (convertibles only)", commonCauses: ["Top not latched", "Motor fault", "Sensor failure", "Hydraulic issue"], severity: 2, safetyLevel: "normal", recommendedAction: "Ensure convertible top is fully closed and latched. Have system checked if malfunction.", affectsSystem: "Convertible Top System" },
+  { id: "immobilizer", name: "Immobilizer Active", category: "body_security", group: "Security", icon: "Lock", meaning: "Vehicle immobilizer is active or has a fault", commonCauses: ["Key not recognized", "Electrical issue", "Module fault", "Software glitch"], severity: 2, safetyLevel: "normal", recommendedAction: "Verify correct key is used. If light persists, vehicle may not start. Have security module scanned.", affectsSystem: "Security System" },
+  { id: "security_system", name: "Security System Indicator", category: "body_security", group: "Security", icon: "Lock", meaning: "Security alarm system is armed or has a fault", commonCauses: ["System armed", "Trigger detected", "Sensor fault", "Electrical issue"], severity: 2, safetyLevel: "normal", recommendedAction: "Verify security system is functioning. Disarm if needed. Have sensors checked if false alarms occur.", affectsSystem: "Security System" },
+
+  // LIGHTING CATEGORY (White - 3 lights)
+  { id: "start_stop_active", name: "Start/Stop Active", category: "lighting", group: "Engine Management", icon: "Power", meaning: "Auto Start/Stop system is active", commonCauses: ["Engine stopped at light", "System enabled", "Fuel saving mode"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Engine automatically stopped to save fuel. Will restart when throttle applied.", affectsSystem: "Start/Stop System" },
+  { id: "start_stop_unavailable", name: "Start/Stop Unavailable", category: "lighting", group: "Engine Management", icon: "AlertTriangle", meaning: "Auto Start/Stop system is not available", commonCauses: ["System disabled", "Temperature conditions", "Transmission issue", "Software glitch"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Start/Stop feature disabled. Vehicle operates normally. Can be re-enabled through settings.", affectsSystem: "Start/Stop System" },
+  { id: "transmission_cool", name: "Transmission Cool Down", category: "lighting", group: "Transmission", icon: "Thermometer", meaning: "Transmission temperature monitoring active", commonCauses: ["Normal operation", "Recent towing", "Heavy driving", "Thermal management"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Allow transmission to cool. Reduces power until cooled. Normal after towing.", affectsSystem: "Transmission System" },
 ];
 
 // Session storage table (required for Replit Auth)
