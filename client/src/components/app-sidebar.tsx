@@ -412,10 +412,15 @@ export function AppSidebar() {
                         <item.icon className="flex-shrink-0" />
                         <div className="relative flex items-center">
                           <span>{t(item.translationKey)}</span>
-                          {hasUnreadMessages && (
+                          {hasUnreadMessages ? (
                             <span
-                              className="absolute -top-1 right-0 h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(0,200,255,0.9)]"
+                              className="absolute -top-1.5 left-[38px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_6px_2px_rgba(0,200,255,0.9)] animate-pulse-glow z-50"
                               data-testid="indicator-unread-messages"
+                            />
+                          ) : (
+                            <span
+                              className="absolute -top-1.5 left-[38px] h-[6px] w-[6px] rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-[0_0_3px_rgba(255,255,255,0.15)] z-50"
+                              data-testid="indicator-read-messages"
                             />
                           )}
                         </div>
