@@ -416,11 +416,12 @@ export function AppSidebar() {
                             <span>{t(item.translationKey)}</span>
                             {/* Notification Dot Above LAST S - Only glows when receiving messages */}
                             <span
-                              className={`absolute -top-1 right-0 h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                              className={`absolute -top-1 h-1.5 w-1.5 rounded-full transition-all duration-300 ${
                                 hasUnread 
                                   ? "bg-cyan-400 animate-slow-pulse-dot" 
                                   : "bg-[#233040]/40"
                               }`}
+                              style={{ right: '-8px' }}
                               data-testid="indicator-messages-dot"
                             />
                           </div>
