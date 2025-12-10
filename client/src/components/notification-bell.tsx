@@ -206,7 +206,9 @@ function NotificationPanel({
               </div>
             ) : (
               <div className="px-4 py-4 space-y-2">
-                {notifications.map((notification) => (
+                {notifications.map((notification) => {
+                  const isMessage = notification.type === "message";
+                  return (
                   <button
                     key={notification.id}
                     onClick={() => handleNotificationClick(notification)}
@@ -215,17 +217,21 @@ function NotificationPanel({
                       background: "rgba(30, 30, 35, 0.45)",
                       border: "1px solid rgba(255, 255, 255, 0.06)",
                       backdropFilter: "blur(10px)",
-                      filter: "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))",
+                      filter: isMessage ? "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))" : "none",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = "rgba(30, 30, 35, 0.55)";
                       e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                      e.currentTarget.style.filter = "drop-shadow(0 0 18px rgba(0, 255, 255, 0.55))";
+                      if (isMessage) {
+                        e.currentTarget.style.filter = "drop-shadow(0 0 18px rgba(0, 255, 255, 0.55))";
+                      }
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "rgba(30, 30, 35, 0.45)";
                       e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.06)";
-                      e.currentTarget.style.filter = "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))";
+                      if (isMessage) {
+                        e.currentTarget.style.filter = "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))";
+                      }
                     }}
                     data-testid={`notification-item-${notification.id}`}
                   >
@@ -253,7 +259,8 @@ function NotificationPanel({
                       </div>
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
 
