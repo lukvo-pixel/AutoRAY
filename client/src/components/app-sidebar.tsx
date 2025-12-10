@@ -398,6 +398,7 @@ export function AppSidebar() {
             <SidebarMenu className="space-y-1">
               {mainItems.map((item) => {
                 const active = isActive(item.url);
+                const hasUnreadMessages = item.url === "/chat" && totalUnread > 0;
                 return (
                   <SidebarMenuItem key={item.translationKey}>
                     <SidebarMenuButton asChild>
@@ -409,7 +410,15 @@ export function AppSidebar() {
                         }`}
                       >
                         <item.icon className="flex-shrink-0" />
-                        <span>{t(item.translationKey)}</span>
+                        <div className="relative flex items-center">
+                          <span>{t(item.translationKey)}</span>
+                          {hasUnreadMessages && (
+                            <span
+                              className="absolute -top-1 right-0 h-2.5 w-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(0,200,255,0.9)]"
+                              data-testid="indicator-unread-messages"
+                            />
+                          )}
+                        </div>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
