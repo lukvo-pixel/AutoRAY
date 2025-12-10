@@ -7362,9 +7362,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   app.post("/api/vizo/messages/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
     try {
       const { conversationId } = req.params;
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      await storage.markVizoMessagesAsRead(conversationId, userId);
+      await storage.markVizoMessagesAsRead(conversationId);
       res.json({ success: true });
     } catch (error) {
       console.error("[/api/vizo/messages/mark-read] Error:", error);
