@@ -112,14 +112,14 @@ export default function ChatPage() {
     
     // Clear unread badge when opening conversation
     if (selectedConversation) {
-      // Mark as read on backend AND immediately invalidate cache
+      // Mark as read on backend AND immediately refetch to update dot
       if (activeTab === "mechanic") {
         console.log(`[ChatPage] Opening mechanic conversation: ${selectedConversation}, marking as read...`);
         apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {})
           .then(() => {
-            console.log(`[ChatPage] Successfully marked conversation as read, invalidating cache...`);
-            // Properly invalidate cache to force fresh fetch
-            queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+            console.log(`[ChatPage] Successfully marked conversation as read, refetching unread count...`);
+            // Refetch to immediately update the sidebar dot
+            queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"], exact: true });
             queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
           })
           .catch((err) => {
@@ -129,9 +129,9 @@ export default function ChatPage() {
         console.log(`[ChatPage] Opening vizo conversation: ${selectedConversation}, marking as read...`);
         apiRequest("POST", `/api/vizo/messages/${selectedConversation}/mark-read`, {})
           .then(() => {
-            console.log(`[ChatPage] Successfully marked conversation as read, invalidating cache...`);
-            // Properly invalidate cache to force fresh fetch
-            queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+            console.log(`[ChatPage] Successfully marked conversation as read, refetching unread count...`);
+            // Refetch to immediately update the sidebar dot
+            queryClient.refetchQueries({ queryKey: ["/api/chat/unread/vizo"], exact: true });
             queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
           })
           .catch((err) => {
