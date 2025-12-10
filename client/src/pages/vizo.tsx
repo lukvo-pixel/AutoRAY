@@ -1782,7 +1782,7 @@ export default function Vizo() {
                       <img
                         src={vizo.mediaUrl}
                         alt={vizo.title}
-                        className="relative w-full h-full"
+                        className="relative w-full h-full bg-black"
                         style={{ 
                           objectFit: 'cover'
                         }}
