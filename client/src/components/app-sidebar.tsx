@@ -398,7 +398,8 @@ export function AppSidebar() {
             <SidebarMenu className="space-y-1">
               {mainItems.map((item) => {
                 const active = isActive(item.url);
-                const hasUnreadMessages = item.url === "/chat" && totalUnread > 0;
+                const isMessagesItem = item.url === "/chat";
+                const hasUnread = isMessagesItem && totalUnread > 0;
                 return (
                   <SidebarMenuItem key={item.translationKey}>
                     <SidebarMenuButton asChild>
@@ -410,20 +411,24 @@ export function AppSidebar() {
                         }`}
                       >
                         <item.icon className="flex-shrink-0" />
-                        <div className="relative flex items-center">
+                        {isMessagesItem ? (
+                          <div className="relative flex items-center gap-2">
+                            <span>{t(item.translationKey)}</span>
+                            {hasUnread ? (
+                              <span
+                                className="absolute -top-1 left-[36px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_8px_3px_rgba(0,255,255,0.9)] animate-pulse-glow z-50"
+                                data-testid="indicator-unread-messages"
+                              />
+                            ) : (
+                              <span
+                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-[0_0_4px_rgba(255,255,255,0.2)] z-50"
+                                data-testid="indicator-read-messages"
+                              />
+                            )}
+                          </div>
+                        ) : (
                           <span>{t(item.translationKey)}</span>
-                          {hasUnreadMessages ? (
-                            <span
-                              className="absolute -top-1.5 left-[38px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_6px_2px_rgba(0,200,255,0.9)] animate-pulse-glow z-50"
-                              data-testid="indicator-unread-messages"
-                            />
-                          ) : (
-                            <span
-                              className="absolute -top-1.5 left-[38px] h-[6px] w-[6px] rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-[0_0_3px_rgba(255,255,255,0.15)] z-50"
-                              data-testid="indicator-read-messages"
-                            />
-                          )}
-                        </div>
+                        )}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
