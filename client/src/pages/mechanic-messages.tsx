@@ -155,8 +155,8 @@ export default function MechanicMessagesPage() {
   const bookingUpdates = filteredConversations.filter(c => c.bookingId);
 
   return (
-    <div className="h-screen w-full bg-background text-foreground flex flex-col">
-      <div className="flex-1 flex flex-col overflow-hidden">
+    <div className="w-full h-full bg-background text-foreground flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden min-h-0">
         <div className="p-4 border-b border-border/30">
           <div className="flex items-center gap-3 text-foreground">
             <Inbox className="h-7 w-7 text-cyan-400" />
