@@ -414,12 +414,12 @@ export function AppSidebar() {
                         {isMessagesItem ? (
                           <div className="relative flex items-center">
                             <span>{t(item.translationKey)}</span>
-                            {/* Notification Dot Above LAST S */}
+                            {/* Notification Dot Above LAST S - Only glows when receiving messages */}
                             <span
-                              className={`absolute -top-2 -right-1 h-2 w-2 rounded-full transition-all duration-300 ${
+                              className={`absolute -top-2 -right-1 h-1.5 w-1.5 rounded-full transition-all duration-300 ${
                                 hasUnread 
-                                  ? "bg-cyan-400 shadow-[0_0_8px_#22d3ee]" 
-                                  : "bg-[#233040]/60 shadow-none"
+                                  ? "bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse" 
+                                  : "bg-[#233040]/40"
                               }`}
                               data-testid="indicator-messages-dot"
                             />
