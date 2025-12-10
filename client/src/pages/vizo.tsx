@@ -438,17 +438,6 @@ export default function Vizo() {
       trackViewMutation.mutate(newVizo.id);
     }
     
-    // CRITICAL: Ensure the video element plays immediately
-    if (newVizo.mediaType === 'video') {
-      const videoElement = videoRefs.current.get(newVizo.id);
-      if (videoElement) {
-        // Wait a tick to ensure the element is fully rendered
-        setTimeout(() => {
-          videoElement.play().catch(err => console.log('[Vizo] Play failed:', err));
-        }, 0);
-      }
-    }
-    
     // CRITICAL: Clear pending listeners ONLY for videos that are NOT the newly activated one
     // This prevents stale listeners from restarting old videos while preserving the active clip's listener
     pendingActivationListeners.current.forEach((listener, vizoId) => {
@@ -461,7 +450,7 @@ export default function Vizo() {
       }
     });
     
-    // CRITICAL: Aggressively pause, mute, and reset ALL videos except the active one
+    // CRITICAL: Aggressively pause, mute, and reset ALL videos except the active one FIRST
     // This prevents any outstanding play() promises from resuming audio
     vizos.forEach((vizo) => {
       if (vizo.id !== newVizo.id && vizo.mediaType === 'video') {
@@ -469,6 +458,7 @@ export default function Vizo() {
         if (videoElement) {
           // Pause immediately to cancel any pending play() operations
           videoElement.pause();
+          videoElement.currentTime = 0; // Reset to start
           // Force mute to prevent audio leakage
           videoElement.muted = true;
           videoElement.volume = 0;
