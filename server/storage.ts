@@ -1740,13 +1740,17 @@ export class DatabaseStorage implements IStorage {
 
   async getUserUnreadCount(userId: string): Promise<number> {
     try {
-      const conversations = await this.getUserConversations(userId);
-      let unreadCount = 0;
-      for (const conv of conversations) {
-        const count = await this.getUnreadConversationCount(conv.id, userId);
-        unreadCount += count;
-      }
-      return unreadCount;
+      // Count unread vizo messages for the user (as receiver)
+      const [result] = await db
+        .select({ count: count() })
+        .from(vizoMessages)
+        .where(
+          and(
+            not(eq(vizoMessages.senderId, userId)),
+            eq(vizoMessages.isRead, 0)
+          )
+        );
+      return result?.count || 0;
     } catch (error) {
       // Fallback for DB errors
       return 0;
