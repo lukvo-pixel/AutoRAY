@@ -63,6 +63,16 @@ export function useVideoPreloader({
   useEffect(() => {
     if (items.length === 0) return;
 
+    // CRITICAL: Always preload current item immediately
+    if (currentIndex < items.length) {
+      const currentItem = items[currentIndex];
+      if (currentItem.thumbnailUrl) {
+        preloadThumbnail(currentItem.thumbnailUrl);
+      }
+      preloadVideo(currentItem);
+    }
+
+    // Preload items ahead (1 to preloadCount)
     for (let i = 1; i <= preloadCount; i++) {
       const nextIndex = currentIndex + i;
       if (nextIndex < items.length) {
@@ -76,6 +86,7 @@ export function useVideoPreloader({
       }
     }
 
+    // Preload previous item
     const prevIndex = currentIndex - 1;
     if (prevIndex >= 0) {
       const item = items[prevIndex];

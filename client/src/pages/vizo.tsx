@@ -1758,12 +1758,12 @@ export default function Vizo() {
                               // CRITICAL: Trigger playback for the first video immediately after ref registers
                               if (index === 0 && !initialActivationDone.current) {
                                 console.log('[Vizo] First video registered, triggering initial playback');
-                                // Use setTimeout to ensure the ref is fully registered
+                                // Use minimal delay to ensure the ref is fully registered
                                 setTimeout(() => {
                                   console.log('[Vizo] Executing delayed activateClip for first video');
                                   activateClip(0);
                                   initialActivationDone.current = true;
-                                }, 100);
+                                }, 50);
                               }
                             }
                           }}
