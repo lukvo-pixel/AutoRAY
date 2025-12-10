@@ -304,13 +304,235 @@ function ConditionDiagnosticsCard({ insights, isLoading }: { insights: any; isLo
   );
 }
 
+function NHTSAIntelligenceCard({ vehicleId }: { vehicleId: string }) {
+  const { data: nhtsaData, isLoading } = useQuery<any>({
+    queryKey: ["/api/nhtsa/vehicle", vehicleId],
+    queryFn: async () => {
+      const res = await fetch(`/api/nhtsa/vehicle/${vehicleId}`, { credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to fetch NHTSA data');
+      return res.json();
+    },
+    enabled: !!vehicleId,
+    staleTime: 0,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-7">
+        <Skeleton className="h-6 w-64" />
+        <Skeleton className="h-64 rounded-[14px]" />
+      </div>
+    );
+  }
+
+  const intelligence = nhtsaData?.intelligence;
+  if (!intelligence) return null;
+
+  const { 
+    severityScore,
+    complaintTrends,
+    investigationRisk,
+    tsbImpact,
+    systemRiskBreakdown,
+    predictedFailures,
+    recommendedActions,
+    crashTestInsights,
+  } = intelligence;
+
+  const getRiskColor = (score: number) => {
+    if (score >= 80) return { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30', glow: 'shadow-emerald-500/20' };
+    if (score >= 60) return { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/30', glow: 'shadow-yellow-500/20' };
+    if (score >= 40) return { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30', glow: 'shadow-orange-500/20' };
+    return { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30', glow: 'shadow-red-500/20' };
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'critical': return { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' };
+      case 'high': return { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' };
+      case 'medium': return { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/30' };
+      default: return { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30' };
+    }
+  };
+
+  const riskColors = getRiskColor(severityScore);
+
+  return (
+    <div className="space-y-7">
+      <div className="flex items-center gap-2.5">
+        <Brain className="h-5 w-5 text-cyan-400" />
+        <h2 className="text-base font-semibold text-white tracking-tight">NHTSA Intelligence Analysis</h2>
+        <span className={`text-xs px-2 py-0.5 rounded-full ${riskColors.bg} ${riskColors.text} border ${riskColors.border} font-medium`}>
+          {severityScore}/100 Safety Score
+        </span>
+      </div>
+
+      <div
+        className="transition-all duration-500"
+        style={{
+          background: 'rgba(15, 20, 35, 0.45)',
+          backdropFilter: 'blur(12px)',
+          borderRadius: '14px',
+          border: '1px solid rgba(40, 255, 240, 0.15)',
+          boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+          padding: '20px'
+        }}
+        data-testid="card-nhtsa-intelligence"
+      >
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="text-[10px] text-white/40 uppercase mb-1">Complaints</div>
+              <div className="text-xl font-bold text-white">{complaintTrends?.totalComplaints || 0}</div>
+              {complaintTrends?.crashesReported > 0 && (
+                <div className="text-[10px] text-red-400 mt-1">{complaintTrends.crashesReported} crashes</div>
+              )}
+            </div>
+            <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="text-[10px] text-white/40 uppercase mb-1">Investigations</div>
+              <div className="text-xl font-bold text-white">{investigationRisk?.activeInvestigations || 0}</div>
+              <div className="text-[10px] text-white/40 mt-1">{investigationRisk?.closedInvestigations || 0} closed</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="text-[10px] text-white/40 uppercase mb-1">TSBs</div>
+              <div className="text-xl font-bold text-white">{tsbImpact?.totalBulletins || 0}</div>
+              <div className="text-[10px] text-cyan-400/60 mt-1">Service bulletins</div>
+            </div>
+            <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+              <div className="text-[10px] text-white/40 uppercase mb-1">Crash Test</div>
+              <div className="text-xl font-bold text-amber-400">
+                {crashTestInsights?.overallRating !== 'Not Rated' ? `${crashTestInsights?.overallRating}★` : '—'}
+              </div>
+              {crashTestInsights?.rolloverRisk > 0 && (
+                <div className="text-[10px] text-white/40 mt-1">{crashTestInsights.rolloverRisk}% rollover</div>
+              )}
+            </div>
+          </div>
+
+          {systemRiskBreakdown && systemRiskBreakdown.length > 0 && (
+            <div className="border-t border-white/10 pt-4">
+              <div className="text-[10px] text-cyan-400/60 uppercase tracking-widest mb-3">System Risk Analysis</div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {systemRiskBreakdown.slice(0, 6).map((system: any, idx: number) => {
+                  const colors = getPriorityColor(system.priority);
+                  return (
+                    <div 
+                      key={idx}
+                      className={`p-2 rounded-lg ${colors.bg} border ${colors.border}`}
+                      data-testid={`system-risk-${idx}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-white font-medium truncate">{system.system}</span>
+                        <span className={`text-[10px] ${colors.text} font-bold`}>{system.riskScore}</span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 text-[10px] text-white/40">
+                        <span>{system.complaintCount}c</span>
+                        <span>{system.recallCount}r</span>
+                        <span>{system.tsbCount}t</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {predictedFailures && predictedFailures.length > 0 && (
+            <div className="border-t border-white/10 pt-4">
+              <div className="text-[10px] text-cyan-400/60 uppercase tracking-widest mb-3">Predicted Failure Risks</div>
+              <div className="space-y-2">
+                {predictedFailures.slice(0, 3).map((pred: any, idx: number) => (
+                  <div 
+                    key={idx}
+                    className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10"
+                    data-testid={`prediction-${idx}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <TrendingDown className="h-4 w-4 text-orange-400" />
+                      <div>
+                        <span className="text-sm text-white">{pred.system}</span>
+                        <span className="text-[10px] text-white/40 ml-2">within {pred.timeframe}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-16 h-1.5 rounded-full bg-white/10">
+                        <div 
+                          className="h-full rounded-full bg-orange-500" 
+                          style={{ width: `${pred.probability * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] text-orange-400 font-bold">{Math.round(pred.probability * 100)}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recommendedActions && recommendedActions.length > 0 && (
+            <div className="border-t border-white/10 pt-4">
+              <div className="text-[10px] text-cyan-400/60 uppercase tracking-widest mb-3">AI-Recommended Actions</div>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {recommendedActions.slice(0, 4).map((action: any, idx: number) => {
+                  const priorityColors: Record<string, { bg: string; text: string }> = {
+                    immediate: { bg: 'bg-red-500/20', text: 'text-red-400' },
+                    urgent: { bg: 'bg-orange-500/20', text: 'text-orange-400' },
+                    soon: { bg: 'bg-yellow-500/20', text: 'text-yellow-400' },
+                    routine: { bg: 'bg-emerald-500/20', text: 'text-emerald-400' },
+                  };
+                  const pColors = priorityColors[action.priority] || priorityColors.routine;
+                  return (
+                    <div 
+                      key={idx}
+                      className={`p-3 rounded-lg ${pColors.bg} border border-white/10`}
+                      data-testid={`action-${idx}`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <Zap className={`h-4 w-4 ${pColors.text} flex-shrink-0 mt-0.5`} />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-white font-medium">{action.action.slice(0, 80)}</span>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${pColors.bg} ${pColors.text} uppercase font-bold`}>
+                              {action.priority}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-white/60 mt-1">{action.reason}</p>
+                          {action.estimatedCost > 0 && (
+                            <span className="text-[10px] text-white/40 mt-1">Est. ${action.estimatedCost}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {intelligence.generatedAt && (
+            <div className="flex items-center justify-between pt-2 border-t border-white/10">
+              <span className="text-[10px] text-white/40">Analysis generated: {new Date(intelligence.generatedAt).toLocaleDateString()}</span>
+              <span className="text-[10px] text-cyan-400/60">EvoSync Intelligence Engine</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // NHTSA Safety & Recalls Card - Shows official recall and safety rating data with Tesla-style animations
 function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicleId: string; showNewRecallAnimation?: boolean }) {
   const [previousRecallCount, setPreviousRecallCount] = useState<number | null>(null);
   const [animateRecalls, setAnimateRecalls] = useState(false);
   
   const { data: nhtsaData, isLoading } = useQuery<any>({
-    queryKey: ["/api/nhtsa", vehicleId],
+    queryKey: ["/api/nhtsa/vehicle", vehicleId],
+    queryFn: async () => {
+      const res = await fetch(`/api/nhtsa/vehicle/${vehicleId}`, { credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to fetch NHTSA data');
+      return res.json();
+    },
     enabled: !!vehicleId,
     staleTime: 0,
     refetchOnWindowFocus: true,
@@ -1559,6 +1781,13 @@ export default function Dashboard() {
       {activeVehicle && (
         <div className="w-full">
           <NHTSASafetyCard vehicleId={activeVehicle.id} showNewRecallAnimation={newRecallsDetected} />
+        </div>
+      )}
+
+      {/* NHTSA Intelligence Analysis - Deep AI analysis of all NHTSA data */}
+      {activeVehicle && (
+        <div className="w-full">
+          <NHTSAIntelligenceCard vehicleId={activeVehicle.id} />
         </div>
       )}
 

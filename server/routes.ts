@@ -1338,6 +1338,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         safetyRatings: safetyRatings,
         safetyScore: safetyScore,
         specs: vehicle.nhtsaSpecs,
+        complaints: vehicle.nhtsaComplaints,
+        investigations: vehicle.nhtsaInvestigations,
+        communications: vehicle.nhtsaCommunications,
+        crashTests: vehicle.nhtsaCrashTests,
+        intelligence: vehicle.nhtsaIntelligence,
         lastUpdated: vehicle.nhtsaLastUpdated,
       });
     } catch (error) {
@@ -1879,6 +1884,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? recommendations.find(r => r.priority === "critical")?.task + " is overdue!"
         : undefined;
       
+      // Include NHTSA intelligence-based recommended actions if available
+      const nhtsaIntelligence = vehicle.nhtsaIntelligence as any;
+      const nhtsaRecommendations = nhtsaIntelligence?.recommendedActions || [];
+      const nhtsaSeverityScore = nhtsaIntelligence?.severityScore ?? null;
+      const recallCount = (vehicle.nhtsaRecalls as any[])?.length || 0;
+      
       res.json({
         vehicleId: vehicle.id,
         make: vehicle.make,
@@ -1888,6 +1899,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recommendations,
         hasCriticalAlert,
         criticalMessage,
+        nhtsaIntelligence: {
+          severityScore: nhtsaSeverityScore,
+          recommendations: nhtsaRecommendations,
+          recallCount,
+        },
       });
     } catch (error) {
       console.error("Error fetching maintenance recommendations:", error);

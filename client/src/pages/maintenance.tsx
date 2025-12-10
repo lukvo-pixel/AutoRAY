@@ -19,6 +19,14 @@ type MaintenanceRecommendation = {
   mileageRange?: string;
 };
 
+type NHTSARecommendation = {
+  action: string;
+  priority: 'routine' | 'soon' | 'urgent' | 'immediate';
+  reason: string;
+  system: string;
+  estimatedCost: number;
+};
+
 type VehicleRecommendations = {
   vehicleId: string;
   make: string;
@@ -28,6 +36,11 @@ type VehicleRecommendations = {
   recommendations: MaintenanceRecommendation[];
   hasCriticalAlert: boolean;
   criticalMessage?: string;
+  nhtsaIntelligence?: {
+    severityScore: number | null;
+    recommendations: NHTSARecommendation[];
+    recallCount: number;
+  };
 };
 
 export default function Maintenance() {
@@ -403,8 +416,27 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                     </div>
                     {topRec && (
                       <div className="mt-4 pt-3 border-t border-blue-500/20">
-                        <p className="text-xs text-muted-foreground mb-1">⚠️ Recommendation:</p>
+                        <p className="text-xs text-muted-foreground mb-1">Recommendation:</p>
                         <p className="text-sm font-medium text-foreground">{topRec.task} within 7 days</p>
+                      </div>
+                    )}
+                    {recommendations.nhtsaIntelligence && (recommendations.nhtsaIntelligence.recallCount > 0 || recommendations.nhtsaIntelligence.recommendations.length > 0) && (
+                      <div className="mt-4 pt-3 border-t border-red-500/20">
+                        <div className="flex items-center gap-2 mb-2">
+                          <AlertTriangle className="h-4 w-4 text-red-400" />
+                          <span className="text-xs font-medium text-red-400 uppercase tracking-wide">NHTSA Safety Alerts</span>
+                        </div>
+                        {recommendations.nhtsaIntelligence.recallCount > 0 && (
+                          <div className="flex items-center gap-2 mb-2 p-2 rounded bg-red-500/10 border border-red-500/20">
+                            <span className="text-sm text-red-300 font-medium">{recommendations.nhtsaIntelligence.recallCount} active recall{recommendations.nhtsaIntelligence.recallCount !== 1 ? 's' : ''}</span>
+                          </div>
+                        )}
+                        {recommendations.nhtsaIntelligence.recommendations.slice(0, 2).map((rec: NHTSARecommendation, idx: number) => (
+                          <div key={idx} className="flex items-start gap-2 text-xs text-white/70 mb-1">
+                            <span className="text-cyan-400 mt-0.5">-</span>
+                            <span>{rec.action.slice(0, 80)}</span>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>

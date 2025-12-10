@@ -1,6 +1,7 @@
 import cron from "node-cron";
 import { storage } from "./storage";
 import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
+import { buildNHTSAIntelligence } from "./evosync/NHTSAIntelligence";
 
 export interface NHTSASyncResult {
   vehicleId: string;
@@ -101,7 +102,15 @@ export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSAS
 
     console.log(`[NHTSA Sync] Fetching data for ${year} ${make} ${model} (VIN: ${vehicle.vin || "N/A"})`);
 
-    const nhtsaData = await fetchAllNhtsaData(vehicle.vin || null, make, model, year);
+    const intelligence = await buildNHTSAIntelligence(
+      vehicleId,
+      vehicle.vin || null,
+      make,
+      model,
+      year
+    );
+
+    const nhtsaData = intelligence.rawData;
     const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
     const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
 
@@ -109,6 +118,11 @@ export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSAS
       nhtsaRecalls: nhtsaData.recalls as any,
       nhtsaSafetyRatings: nhtsaData.safetyRatings as any,
       nhtsaSpecs: nhtsaData.vinDecoded as any,
+      nhtsaComplaints: nhtsaData.complaints as any,
+      nhtsaInvestigations: nhtsaData.investigations as any,
+      nhtsaCommunications: nhtsaData.communications as any,
+      nhtsaCrashTests: nhtsaData.crashTests as any,
+      nhtsaIntelligence: intelligence as any,
       nhtsaLastUpdated: new Date(),
       nhtsaMake: nhtsaData.vinDecoded?.make || make,
       nhtsaModel: nhtsaData.vinDecoded?.model || model,
@@ -118,7 +132,7 @@ export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSAS
     const newRecallCount = nhtsaData.recalls.length;
     const newRecalls = newRecallCount > previousRecallCount;
 
-    console.log(`[NHTSA Sync] Updated vehicle ${vehicleId}: ${newRecallCount} recalls (was ${previousRecallCount})`);
+    console.log(`[NHTSA Sync] Updated vehicle ${vehicleId}: ${newRecallCount} recalls, ${nhtsaData.complaints.length} complaints, ${nhtsaData.investigations.length} investigations (was ${previousRecallCount} recalls)`);
 
     return {
       vehicleId,

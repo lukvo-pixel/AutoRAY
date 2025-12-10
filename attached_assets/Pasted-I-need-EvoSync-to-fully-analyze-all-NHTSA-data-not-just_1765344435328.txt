@@ -1,0 +1,190 @@
+I need EvoSync to fully analyze all NHTSA data, not just recalls.
+Add the following NHTSA data endpoints and integrate them into EvoSync’s intelligence pipeline:
+📌 1. EXPAND NHTSA SERVICE TO ANALYZE ALL DATASETS
+
+Modify services/nhtsa.ts to include:
+
+A. Recalls (already implemented, keep it)
+https://api.nhtsa.gov/recalls/vehicle/
+
+B. Safety Ratings (NCAP)
+https://api.nhtsa.gov/SafetyRatings/
+
+C. ODI Complaints
+https://api.nhtsa.gov/complaints/vehicle/
+
+D. ODI Investigations
+https://api.nhtsa.gov/investigations/vehicle/
+
+E. Manufacturer Communications (TSB / Service Bulletins)
+https://api.nhtsa.gov/communications/vehicle/
+
+F. VIN Decode full specification
+https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvaluesextended/{vin}?format=json
+
+G. Crash Test / NCAP Results
+https://api.nhtsa.gov/SafetyRatings/{vehicleId}
+
+📌 2. CREATE A SINGLE UNIFIED “NHTSA Intelligence Report” BUILDER
+
+Inside EvoSync’s backend:
+
+File: server/evosync/NHTSAIntelligence.ts
+
+Add a function:
+
+export async function buildNHTSAIntelligence(vin: string) {
+  const recalls = await getRecalls(vin);
+  const complaints = await getComplaints(vin);
+  const investigations = await getInvestigations(vin);
+  const communications = await getCommunications(vin);
+  const safetyRatings = await getSafetyRatings(vin);
+  const crashTests = await getCrashTests(vin);
+  const specifications = await decodeVIN(vin);
+
+  return analyzeNHTSAData({
+    recalls,
+    complaints,
+    investigations,
+    communications,
+    safetyRatings,
+    crashTests,
+    specifications,
+  });
+}
+
+📌 3. ADD ADVANCED ANALYSIS ENGINE FOR ALL DATA
+
+Inside:
+
+File: server/evosync/analysis.ts
+
+Create:
+
+export function analyzeNHTSAData(data) {
+  const { recalls, complaints, investigations, communications, safetyRatings, crashTests, specifications } = data;
+
+  return {
+    recallSummary: summarizeRecalls(recalls),
+    complaintTrends: analyzeComplaintPatterns(complaints),
+    investigationRisk: evaluateInvestigationHazards(investigations),
+    manufacturerBulletinImpact: interpretTSBs(communications),
+    safetyScoreImpact: computeSafetyRatingScore(safetyRatings),
+    crashTestInsights: extractCrashTestVulnerabilities(crashTests),
+    systemRiskBreakdown: assessSystemFailures(complaints, recalls, investigations),
+    predictedFailurePoints: predictFutureFailures(complaints, recalls),
+    severityScore: computeOverallRiskScore(data),
+    recommendedActions: generateRecommendedMaintenance(data),
+  };
+}
+
+Your AI pipeline will now:
+
+detect patterns
+
+identify risks
+
+predict likely failures
+
+flag common issues
+
+highlight dangerous components
+
+modify maintenance schedule automatically
+
+📌 4. STORE FULL NHTSA INTELLIGENCE IN DATABASE
+
+Extend your vehicle table:
+
+nhtsaIntelligence Json
+nhtsaUpdatedAt DateTime
+
+
+Whenever you sync NHTSA data, also do:
+
+await db.vehicle.update({
+  data: {
+    nhtsaIntelligence: fullAnalysis,
+    nhtsaUpdatedAt: new Date(),
+  }
+})
+
+📌 5. MAKE THE DASHBOARD DISPLAY INTELLIGENCE
+
+Modify Dashboard:
+
+Add a “NHTSA Intelligence Summary” card
+
+Show:
+
+Active recalls
+
+Complaint trend warnings
+
+Investigation risks
+
+Crash test vulnerabilities
+
+Safety rating weaknesses
+
+EvoSync predicted risks
+
+Dashboard should now pull:
+
+vehicle.nhtsaIntelligence
+
+
+Not just recalls.
+
+📌 6. FEED INTELLIGENCE INTO THE MAINTENANCE PLAN
+
+Anywhere maintenance is calculated, extend logic:
+
+Example:
+
+If complaints show increasing failures for “brake system,” automatically:
+
+Increase risk score
+
+Recommend earlier brake replacement
+
+Move item from ROUTINE → HIGH PRIORITY
+
+If investigations exist for engine issues →
+Add a new “EvoSync Risk Advisory” section.
+
+📌 7. TRIGGER REAL-TIME UPDATES
+
+When backend detects new NHTSA data:
+
+queryClient.invalidateQueries(["vehicle-health"]);
+queryClient.invalidateQueries(["nhtsa-intelligence"]);
+queryClient.invalidateQueries(["maintenance-plan"]);
+queryClient.invalidateQueries(["predictive-maintenance"]);
+
+
+Everything updates live.
+
+📌 8. UI ENHANCEMENTS
+
+Add a new expandable section:
+
+📘 NHTSA Deep Analysis
+
+Inside show:
+
+Recall categories
+
+Complaint heatmap
+
+Investigation timeline
+
+TSB manufacturer advisories
+
+Crash test weaknesses
+
+Safety rating breakdown
+
+Predicted system failures
+
+Use glass cards matching EvoSync styling.

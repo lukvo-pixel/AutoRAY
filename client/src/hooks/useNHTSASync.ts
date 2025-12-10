@@ -34,6 +34,7 @@ export function useNHTSASync(options: UseNHTSASyncOptions = {}) {
 
   const invalidateNHTSAQueries = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ["/api/nhtsa"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/nhtsa/vehicle"] });
     queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
     queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
     queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations"] });

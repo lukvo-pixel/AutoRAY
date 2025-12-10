@@ -42,16 +42,80 @@ export interface NhtsaSafetyRating {
   vehicleDescription: string;
 }
 
+export interface NhtsaComplaint {
+  odiNumber: string;
+  manufacturer: string;
+  crash: boolean;
+  fire: boolean;
+  numberOfInjuries: number;
+  numberOfDeaths: number;
+  dateOfIncident: string;
+  dateComplaintFiled: string;
+  components: string;
+  summary: string;
+  products: string;
+}
+
+export interface NhtsaInvestigation {
+  investigationId: string;
+  manufacturer: string;
+  subject: string;
+  components: string;
+  summary: string;
+  consequence: string;
+  correctedAction: string;
+  openedDate: string;
+  closedDate: string;
+  investigationType: string;
+  potentialNumberOfUnitsAffected: number;
+}
+
+export interface NhtsaCommunication {
+  communicationNumber: string;
+  manufacturer: string;
+  type: string;
+  dateAdded: string;
+  subject: string;
+  summary: string;
+  components: string;
+}
+
+export interface NhtsaCrashTest {
+  vehicleId: number;
+  vehicleDescription: string;
+  overallRating: string;
+  frontCrashDriverside: string;
+  frontCrashPassengerside: string;
+  sideCrashDriverside: string;
+  sideCrashPassengerside: string;
+  sidePoleDriverside: string;
+  rolloverRating: string;
+  rolloverPossibility: number;
+  dynamicTipResult: string;
+  sideBarrierDriversideRating: string;
+  sideBarrierPassengersideRating: string;
+  combinedSideBarrierPoleDriversideRating: string;
+  combinedSideBarrierPolePassengersideRating: string;
+  nhtsa5StarOverall: boolean;
+}
+
 export interface NhtsaData {
   vinDecoded: NhtsaVinDecodeResult | null;
   recalls: NhtsaRecall[];
   safetyRatings: NhtsaSafetyRating | null;
+  complaints: NhtsaComplaint[];
+  investigations: NhtsaInvestigation[];
+  communications: NhtsaCommunication[];
+  crashTests: NhtsaCrashTest | null;
   lastUpdated: Date;
 }
 
 const NHTSA_VIN_DECODE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended';
 const NHTSA_RECALLS_URL = 'https://api.nhtsa.gov/recalls/vehicles';
 const NHTSA_SAFETY_RATINGS_URL = 'https://api.nhtsa.gov/SafetyRatings';
+const NHTSA_COMPLAINTS_URL = 'https://api.nhtsa.gov/complaints/complaintsByVehicle';
+const NHTSA_INVESTIGATIONS_URL = 'https://api.nhtsa.gov/recalls/investigationsByMakeModel';
+const NHTSA_COMMUNICATIONS_URL = 'https://api.nhtsa.gov/recalls/communicationsByMakeModel';
 
 async function fetchWithRetry(url: string): Promise<any> {
   return pRetry(
@@ -209,22 +273,211 @@ export async function getSafetyRatings(
   }
 }
 
+export async function getComplaints(
+  make: string,
+  model: string,
+  year: number
+): Promise<NhtsaComplaint[]> {
+  if (!make || !model || !year) {
+    return [];
+  }
+
+  try {
+    const encodedMake = encodeURIComponent(make);
+    const encodedModel = encodeURIComponent(model);
+    const url = `${NHTSA_COMPLAINTS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
+    
+    const data = await fetchWithRetry(url);
+    
+    if (!data.results || data.results.length === 0) {
+      return [];
+    }
+
+    return data.results.slice(0, 50).map((c: any) => ({
+      odiNumber: c.odiNumber || '',
+      manufacturer: c.manufacturer || '',
+      crash: c.crash === 'Y' || c.crash === true,
+      fire: c.fire === 'Y' || c.fire === true,
+      numberOfInjuries: parseInt(c.numberOfInjuries) || 0,
+      numberOfDeaths: parseInt(c.numberOfDeaths) || 0,
+      dateOfIncident: c.dateOfIncident || '',
+      dateComplaintFiled: c.dateComplaintFiled || '',
+      components: c.components || '',
+      summary: c.summary || '',
+      products: c.products || '',
+    }));
+  } catch (error) {
+    console.error('Error fetching complaints:', error);
+    return [];
+  }
+}
+
+export async function getInvestigations(
+  make: string,
+  model: string,
+  year: number
+): Promise<NhtsaInvestigation[]> {
+  if (!make || !model || !year) {
+    return [];
+  }
+
+  try {
+    const encodedMake = encodeURIComponent(make);
+    const encodedModel = encodeURIComponent(model);
+    const url = `${NHTSA_INVESTIGATIONS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
+    
+    const data = await fetchWithRetry(url);
+    
+    if (!data.results || data.results.length === 0) {
+      return [];
+    }
+
+    return data.results.map((inv: any) => ({
+      investigationId: inv.nhtInvestigationNumber || inv.investigationId || '',
+      manufacturer: inv.manufacturer || '',
+      subject: inv.subject || '',
+      components: inv.components || inv.component || '',
+      summary: inv.summary || '',
+      consequence: inv.consequence || '',
+      correctedAction: inv.correctedAction || '',
+      openedDate: inv.openedDate || '',
+      closedDate: inv.closedDate || '',
+      investigationType: inv.investigationType || '',
+      potentialNumberOfUnitsAffected: parseInt(inv.potentialNumberOfUnitsAffected) || 0,
+    }));
+  } catch (error) {
+    console.error('Error fetching investigations:', error);
+    return [];
+  }
+}
+
+export async function getCommunications(
+  make: string,
+  model: string,
+  year: number
+): Promise<NhtsaCommunication[]> {
+  if (!make || !model || !year) {
+    return [];
+  }
+
+  try {
+    const encodedMake = encodeURIComponent(make);
+    const encodedModel = encodeURIComponent(model);
+    const url = `${NHTSA_COMMUNICATIONS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
+    
+    const data = await fetchWithRetry(url);
+    
+    if (!data.results || data.results.length === 0) {
+      return [];
+    }
+
+    return data.results.map((comm: any) => ({
+      communicationNumber: comm.communicationNumber || comm.nhtRecallNumber || '',
+      manufacturer: comm.manufacturer || '',
+      type: comm.type || comm.commType || 'TSB',
+      dateAdded: comm.dateAdded || comm.datePublished || '',
+      subject: comm.subject || '',
+      summary: comm.summary || '',
+      components: comm.components || comm.component || '',
+    }));
+  } catch (error) {
+    console.error('Error fetching communications/TSBs:', error);
+    return [];
+  }
+}
+
+export async function getCrashTests(
+  make: string,
+  model: string,
+  year: number
+): Promise<NhtsaCrashTest | null> {
+  if (!make || !model || !year) {
+    return null;
+  }
+
+  try {
+    const encodedMake = encodeURIComponent(make.toLowerCase());
+    const encodedModel = encodeURIComponent(model.toLowerCase());
+    const url = `${NHTSA_SAFETY_RATINGS_URL}/modelyear/${year}/make/${encodedMake}/model/${encodedModel}`;
+    
+    const data = await fetchWithRetry(url);
+    
+    if (!data.Results || data.Results.length === 0) {
+      return null;
+    }
+
+    const vehicleId = data.Results[0].VehicleId;
+    if (!vehicleId) {
+      return null;
+    }
+
+    const detailUrl = `${NHTSA_SAFETY_RATINGS_URL}/VehicleId/${vehicleId}`;
+    const detailData = await fetchWithRetry(detailUrl);
+    
+    if (!detailData.Results || detailData.Results.length === 0) {
+      return null;
+    }
+
+    const r = detailData.Results[0];
+    const overallNum = parseInt(r.OverallRating);
+    
+    return {
+      vehicleId: vehicleId,
+      vehicleDescription: `${year} ${make} ${model}`,
+      overallRating: r.OverallRating || 'Not Rated',
+      frontCrashDriverside: r.OverallFrontCrashDriversideRating || 'Not Rated',
+      frontCrashPassengerside: r.OverallFrontCrashPassengersideRating || 'Not Rated',
+      sideCrashDriverside: r.OverallSideCrashDriversideRating || 'Not Rated',
+      sideCrashPassengerside: r.OverallSideCrashPassengersideRating || 'Not Rated',
+      sidePoleDriverside: r.OverallSidePoleDriversideRating || 'Not Rated',
+      rolloverRating: r.RolloverRating || 'Not Rated',
+      rolloverPossibility: parseFloat(r.RolloverPossibility) || 0,
+      dynamicTipResult: r.DynamicTipResult || '',
+      sideBarrierDriversideRating: r.SideBarrierDriversideRating || 'Not Rated',
+      sideBarrierPassengersideRating: r.SideBarrierPassengersideRating || 'Not Rated',
+      combinedSideBarrierPoleDriversideRating: r.CombinedSideBarrierPoleDriversideRating || 'Not Rated',
+      combinedSideBarrierPolePassengersideRating: r.CombinedSideBarrierPolePassengersideRating || 'Not Rated',
+      nhtsa5StarOverall: !isNaN(overallNum) && overallNum === 5,
+    };
+  } catch (error) {
+    console.error('Error fetching crash tests:', error);
+    return null;
+  }
+}
+
 export async function fetchAllNhtsaData(
   vin: string | null,
   make: string,
   model: string,
   year: number
 ): Promise<NhtsaData> {
-  const [vinDecoded, recalls, safetyRatings] = await Promise.all([
-    vin ? decodeVin(vin) : Promise.resolve(null),
-    vin ? getRecalls(vin) : Promise.resolve([]),
-    getSafetyRatings(make, model, year),
+  const safeCall = async <T>(fn: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (error) {
+      console.log(`[NHTSA] API call failed, using fallback:`, error);
+      return fallback;
+    }
+  };
+
+  const [vinDecoded, recalls, safetyRatings, complaints, investigations, communications, crashTests] = await Promise.all([
+    safeCall(() => vin ? decodeVin(vin) : Promise.resolve(null), null),
+    safeCall(() => vin ? getRecalls(vin) : Promise.resolve([]), []),
+    safeCall(() => getSafetyRatings(make, model, year), null),
+    safeCall(() => getComplaints(make, model, year), []),
+    safeCall(() => getInvestigations(make, model, year), []),
+    safeCall(() => getCommunications(make, model, year), []),
+    safeCall(() => getCrashTests(make, model, year), null),
   ]);
 
   return {
     vinDecoded,
     recalls,
     safetyRatings,
+    complaints,
+    investigations,
+    communications,
+    crashTests,
     lastUpdated: new Date(),
   };
 }

@@ -110,6 +110,11 @@ export const vehicles = pgTable("vehicles", {
   nhtsaRecalls: jsonb("nhtsa_recalls"), // Active recalls from NHTSA
   nhtsaSafetyRatings: jsonb("nhtsa_safety_ratings"), // Safety ratings from NHTSA
   nhtsaSpecs: jsonb("nhtsa_specs"), // Vehicle specifications from NHTSA VIN decoder
+  nhtsaComplaints: jsonb("nhtsa_complaints"), // ODI Complaints from NHTSA
+  nhtsaInvestigations: jsonb("nhtsa_investigations"), // ODI Investigations from NHTSA
+  nhtsaCommunications: jsonb("nhtsa_communications"), // TSBs/Service Bulletins from NHTSA
+  nhtsaCrashTests: jsonb("nhtsa_crash_tests"), // NCAP Crash Test results from NHTSA
+  nhtsaIntelligence: jsonb("nhtsa_intelligence"), // Full EvoSync NHTSA Intelligence Report
   nhtsaLastUpdated: timestamp("nhtsa_last_updated"), // Last time NHTSA data was refreshed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
