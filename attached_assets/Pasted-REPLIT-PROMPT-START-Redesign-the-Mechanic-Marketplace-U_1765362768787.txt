@@ -1,0 +1,150 @@
+REPLIT PROMPT START
+
+🎨 Redesign the Mechanic Marketplace UI (Dark + Glass Theme)
+
+Update the entire Mechanic Marketplace page to match the new EvoSync dark glass aesthetic.
+
+Apply these exact visual changes:
+
+🔧 MECHANIC CARD REDESIGN
+
+Replace each mechanic card container with:
+
+<div className="
+  rounded-3xl
+  bg-white/3
+  backdrop-blur-xl
+  border border-white/10
+  shadow-[0_10px_40px_rgba(0,0,0,0.35)]
+  p-6
+  w-[360px]
+  transition-all
+  hover:shadow-[0_15px_50px_rgba(0,0,0,0.55)]
+  hover:bg-white/5
+  hover:border-white/15
+">
+
+Wrench Icon
+<div className="
+  w-14 h-14 rounded-full 
+  bg-white/5 
+  backdrop-blur-md 
+  border border-white/10 
+  flex items-center justify-center 
+  text-cyan-300/80 
+  text-2xl
+  mx-auto mb-5
+  shadow-[0_0_20px_rgba(0,200,255,0.12)]
+">
+  <Wrench />
+</div>
+
+Mechanic Name
+<div className="text-white/90 font-semibold text-lg text-center">
+  {mechanic.name}
+</div>
+
+Rating
+<div className="mt-1 text-cyan-300/80 text-sm text-center">
+  ⭐ {mechanic.rating}
+</div>
+
+Description
+<p className="mt-3 text-white/50 text-sm text-center leading-relaxed">
+  {mechanic.description}
+</p>
+
+🔘 BUTTON ROW (Glass Buttons)
+
+Use this exact button style:
+
+<button className="
+  flex-1 px-4 py-2 rounded-xl 
+  bg-white/5 
+  text-white/80 
+  border border-white/10
+  hover:bg-white/10
+  hover:text-white
+  transition
+  text-sm
+">
+
+
+For “Book” add:
+
+bg-gradient-to-r from-cyan-500/20 to-purple-500/20
+border-cyan-400/20
+hover:from-cyan-500/30 hover:to-purple-500/30
+
+🔍 SEARCH BAR REWORK
+
+Replace the search input container with:
+
+<div className="
+  w-full 
+  rounded-2xl 
+  bg-white/2 
+  backdrop-blur-md 
+  border border-white/10 
+  shadow-inner 
+  px-5 py-3 
+  flex items-center gap-3
+">
+
+
+Search input inside:
+
+<input
+  className="
+    w-full bg-transparent outline-none 
+    text-white/80 placeholder-white/40 
+    text-sm
+  "
+/>
+
+🧭 FILTER ROW (Ratings, ZIP Code, Services)
+
+Use small rounded glass pills:
+
+<div className="
+  px-4 py-2 rounded-xl 
+  bg-white/5 
+  border border-white/10 
+  backdrop-blur-md 
+  text-white/70 text-sm 
+  hover:bg-white/10 hover:text-white 
+  cursor-pointer
+">
+
+🔄 GRID UPDATE
+
+Cards should be centered:
+
+<div className="flex flex-wrap gap-8 justify-center mt-8">
+
+🎨 GENERAL PAGE IMPROVEMENTS
+Title
+<h1 className="text-3xl font-semibold text-white/90 tracking-wide mb-4">
+  Mechanic Marketplace
+</h1>
+
+Subtitle
+<p className="text-white/40 text-sm mb-8">
+  Find and book trusted mechanics in your area.
+</p>
+
+Page Background
+
+Do not change global background; the cards must match the EvoSync dashboard theme.
+
+⚠️ REQUIREMENTS
+
+No harsh shadows or bright colors
+
+No sharp edges (everything rounded-xl or rounded-3xl)
+
+Keep UI minimal + futuristic
+
+Make sure cards are responsive and scale evenly
+
+REPLIT PROMPT END

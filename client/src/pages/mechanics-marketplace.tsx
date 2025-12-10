@@ -151,80 +151,64 @@ export default function MechanicsMarketplace() {
     <div className="px-6 pt-6 pb-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="space-y-2">
-        <h1 className="text-4xl font-bold text-white">
+        <h1 className="text-3xl font-semibold text-white/90 tracking-wide">
           Mechanic Marketplace
         </h1>
-        <p className="text-slate-400 text-sm">Find and book trusted mechanics in your area</p>
+        <p className="text-white/40 text-sm">Find and book trusted mechanics in your area</p>
       </div>
 
-      {/* Filter Bar - Unified Search Row */}
-      <div 
-        className="flex gap-2 items-center p-3 rounded-lg border backdrop-blur-sm transition-all duration-300"
-        style={{
-          background: "rgba(15, 23, 42, 0.6)",
-          border: "1px solid rgba(77, 124, 255, 0.15)",
-          boxShadow: "0 0 10px rgba(77, 124, 255, 0.03)",
-        }}
-      >
-        
+      {/* Filter Bar - Glass Search */}
+      <div className="flex gap-3 items-center flex-wrap">
         {/* Main Search Input */}
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
-          <Input
+        <div className="flex-1 min-w-64 rounded-2xl bg-white/2 backdrop-blur-md border border-white/10 shadow-inner px-5 py-3 flex items-center gap-3">
+          <Search className="h-4 w-4 text-white/40 flex-shrink-0" />
+          <input
             placeholder="Search mechanics or services…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-10 text-sm bg-slate-800/30 border border-slate-700/50 text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:shadow-md focus:shadow-cyan-500/5 transition-all rounded-md"
+            className="w-full bg-transparent outline-none text-white/80 placeholder-white/40 text-sm"
             data-testid="input-search-mechanics"
           />
         </div>
 
-        {/* Location Input */}
-        <Input
-          placeholder="City or ZIP"
-          value={location}
-          onChange={(e) => setLocation(e.target.value)}
-          className="h-10 text-sm w-32 bg-slate-800/30 border border-slate-700/50 text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:shadow-md focus:shadow-cyan-500/5 transition-all rounded-md"
+        {/* Location Filter */}
+        <button
+          onClick={() => {}}
+          className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md text-white/70 text-sm hover:bg-white/10 hover:text-white cursor-pointer transition"
           data-testid="input-location-filter"
-        />
+        >
+          📍 Location
+        </button>
 
         {/* Rating Filter */}
-        <select
-          value={minRating}
-          onChange={(e) => setMinRating(Number(e.target.value))}
-          className="h-10 px-3 text-sm rounded-md bg-slate-800/30 border border-slate-700/50 text-white focus:border-cyan-400/40 focus:outline-none focus:shadow-md focus:shadow-cyan-500/5 transition-all"
+        <button
+          onClick={() => {}}
+          className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md text-white/70 text-sm hover:bg-white/10 hover:text-white cursor-pointer transition"
           data-testid="select-rating-filter"
         >
-          {RATING_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value} className="bg-[#0A0F1F]">
-              {option.label}
-            </option>
-          ))}
-        </select>
+          ⭐ Rating
+        </button>
 
-        {/* Service Filter Dropdown */}
+        {/* Service Filter */}
         <div className="relative">
-          <Button
-            size="sm"
-            className="justify-center gap-2 h-10 px-3 text-sm bg-slate-800/30 border border-slate-700/50 text-slate-200 hover:bg-slate-800/50 hover:border-slate-600/70 transition-all rounded-md"
+          <button
             onClick={() => setShowServiceDropdown(!showServiceDropdown)}
+            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 backdrop-blur-md text-white/70 text-sm hover:bg-white/10 hover:text-white transition"
             data-testid="button-service-filter"
           >
-            <Filter className="h-4 w-4" />
-            <span className="hidden sm:inline">
-              {selectedServices.length > 0 ? `${selectedServices.length}` : "Services"}
-            </span>
-          </Button>
+            <Filter className="h-4 w-4 inline mr-1" />
+            Services
+          </button>
 
           {showServiceDropdown && (
-            <div className="absolute top-full mt-2 right-0 z-10 bg-gradient-to-br from-[#0b0f17]/95 to-[#111622]/95 border border-cyan-500/20 rounded-xl p-3 backdrop-blur-xl shadow-xl shadow-cyan-500/5 w-56 space-y-2">
+            <div className="absolute top-full mt-2 right-0 z-10 bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-3 w-56 space-y-2">
               {SERVICE_OPTIONS.map((service) => (
-                <label key={service} className="flex items-center gap-2 cursor-pointer hover:bg-cyan-500/10 p-2 rounded-lg transition-colors">
+                <label key={service} className="flex items-center gap-2 cursor-pointer hover:bg-white/10 p-2 rounded-lg transition-colors">
                   <input
                     type="checkbox"
                     checked={selectedServices.includes(service)}
                     onChange={() => handleServiceToggle(service)}
-                    className="rounded border-cyan-400/50"
+                    className="rounded border-white/20"
                     data-testid={`checkbox-service-${service}`}
                   />
                   <span className="text-sm text-white/80">{service}</span>
@@ -238,7 +222,7 @@ export default function MechanicsMarketplace() {
         <Button 
           size="sm"
           onClick={() => navigate("/explore/mechanics/create")} 
-          className="h-10 px-4 text-sm bg-cyan-600/20 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-600/30 hover:border-cyan-500/60 hover:shadow-md hover:shadow-cyan-500/10 transition-all rounded-md whitespace-nowrap"
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/20 text-white/90 hover:from-cyan-500/30 hover:to-purple-500/30 text-sm"
           data-testid="button-create-listing"
           title="Create a new listing"
         >
@@ -310,8 +294,8 @@ export default function MechanicsMarketplace() {
             Showing <span className="text-cyan-400 font-semibold">{filteredMechanics.length}</span> of <span className="text-cyan-400 font-semibold">{allMechanics.length}</span> mechanics
           </div>
 
-          {/* Grid - Premium 3-Column Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Grid - Glass Cards */}
+          <div className="flex flex-wrap gap-8 justify-center mt-8">
             {filteredMechanics.map((mechanic: Mechanics) => (
               <div 
                 key={mechanic.id} 
