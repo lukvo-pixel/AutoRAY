@@ -1437,7 +1437,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]> {
-    return db.select().from(vehicleDocuments).where(eq(vehicleDocuments.vehicleId, vehicleId));
+    return db.select({
+      id: vehicleDocuments.id,
+      userId: vehicleDocuments.userId,
+      vehicleId: vehicleDocuments.vehicleId,
+      maintenanceRecordId: vehicleDocuments.maintenanceRecordId,
+      fileName: vehicleDocuments.fileName,
+      fileType: vehicleDocuments.fileType,
+      fileSize: vehicleDocuments.fileSize,
+      fileUrl: vehicleDocuments.fileUrl,
+      uploadedAt: vehicleDocuments.uploadedAt,
+      documentType: vehicleDocuments.documentType,
+    }).from(vehicleDocuments).where(eq(vehicleDocuments.vehicleId, vehicleId));
   }
 
   async deleteVehicleDocument(id: string): Promise<void> {

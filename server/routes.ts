@@ -867,18 +867,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         vehicleData.vin = vehicleData.vin.trim();
       }
       
-      // Server-side validation - return specific field errors instead of generic 500
-      if (!vehicleData.make || !vehicleData.model) {
+      // Server-side validation for PATCH - only validate if fields are being updated
+      if (vehicleData.make === "" || vehicleData.model === "") {
         return res.status(400).json({
           field: "make",
-          message: "Vehicle make and model are required."
+          message: "Vehicle make and model cannot be empty."
         });
       }
 
-      if (!vehicleData.year) {
+      if (vehicleData.year === "" || vehicleData.year === null) {
         return res.status(400).json({
           field: "year",
-          message: "Vehicle year is required."
+          message: "Vehicle year cannot be empty."
         });
       }
 
