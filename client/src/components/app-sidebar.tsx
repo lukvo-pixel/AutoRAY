@@ -421,7 +421,7 @@ export function AppSidebar() {
                               />
                             ) : (
                               <span
-                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/10 backdrop-blur-md shadow-[0_0_3px_rgba(255,255,255,0.15)] z-50"
+                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/10 backdrop-blur-md z-50"
                                 data-testid="indicator-read-messages"
                               />
                             )}
