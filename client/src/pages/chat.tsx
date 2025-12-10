@@ -876,10 +876,14 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} className="my-1 flex flex-col">
+                          <div key={msg.id} data-testid={`message-${msg.id}`} className={`my-1 flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                             <div className={`msg-row ${isMe ? "right" : "left"}`}>
                               <div
-                                className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm message-card-gradient text-white`}
+                                className={`max-w-[60%] break-words rounded-2xl px-4 py-2 text-sm text-white transition-all duration-300 backdrop-blur-md border ${
+                                  isMe
+                                    ? "bg-[#0bd2ff22] border-[#0bd2ff55] shadow-[0_0_12px_3px_rgba(11,210,255,0.45)] hover:shadow-[0_0_18px_6px_rgba(11,210,255,0.7)]"
+                                    : "bg-white/10 border-white/20 shadow-[0_0_6px_2px_rgba(255,255,255,0.15)] hover:shadow-[0_0_10px_3px_rgba(255,255,255,0.25)]"
+                                }`}
                               >
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
@@ -889,7 +893,7 @@ export default function ChatPage() {
                               </div>
                               {isMe && (
                                 <div className="msg-time" style={{ marginLeft: '8px', display: 'flex', alignItems: 'flex-end' }}>
-                                  {format(new Date(msg.createdAt), "h:mm a")}
+                                  <p className="text-[10px] text-gray-400 text-right">{format(new Date(msg.createdAt), "h:mm a")}</p>
                                 </div>
                               )}
                             </div>
@@ -1041,21 +1045,24 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle} className="flex flex-col">
+                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle} className={`flex flex-col ${isSentByCurrentUser ? "items-end" : "items-start"}`}>
                             <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
-                              <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
-                                <div className="debug-role" style={{ fontSize: '10px', color: '#ff00ff', fontWeight: 'bold', marginBottom: '4px', padding: '2px 4px', backgroundColor: 'rgba(255, 0, 255, 0.1)', borderRadius: '2px' }}>
-                                  senderRole: {msg.senderRole || 'UNDEFINED'}
-                                </div>
+                              <div 
+                                className={`max-w-[60%] rounded-2xl px-4 py-2 text-sm text-white transition-all duration-300 backdrop-blur-md border ${
+                                  isSentByCurrentUser
+                                    ? "bg-[#0bd2ff22] border-[#0bd2ff55] shadow-[0_0_12px_3px_rgba(11,210,255,0.45)] hover:shadow-[0_0_18px_6px_rgba(11,210,255,0.7)]"
+                                    : "bg-white/10 border-white/20 shadow-[0_0_6px_2px_rgba(255,255,255,0.15)] hover:shadow-[0_0_10px_3px_rgba(255,255,255,0.25)]"
+                                } ${isGrouped ? "grouped" : ""}`}
+                              >
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
                                 ) : (
-                                  <p>{msg.content || ''}</p>
+                                  <p className="break-words leading-snug">{msg.content || ''}</p>
                                 )}
                               </div>
                               {isSentByCurrentUser && (
                                 <div className="msg-time" style={{ marginLeft: '8px', display: 'flex', alignItems: 'flex-end' }}>
-                                  {format(new Date(msg.createdAt), "h:mm a")}
+                                  <p className="text-[10px] text-gray-400 text-right">{format(new Date(msg.createdAt), "h:mm a")}</p>
                                 </div>
                               )}
                             </div>
