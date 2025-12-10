@@ -1453,9 +1453,10 @@ export default function Vizo() {
       {/* Content Container - Vizo Feed */}
       <div
         ref={vizosContainerRef}
-        className="absolute left-0 right-0 bottom-0 w-full overflow-y-scroll scrollbar-hide"
+        className="absolute left-0 right-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
           top: '64px',
+          bottom: 0,
           height: 'calc(100vh - 64px)',
           scrollBehavior: 'auto',
           scrollSnapType: 'y mandatory',
@@ -1465,8 +1466,8 @@ export default function Vizo() {
           padding: 0,
           border: 'none',
           touchAction: 'auto',
-          display: 'flex',
-          flexDirection: 'column'
+          overflowX: 'hidden',
+          overflowY: 'scroll'
         }}
       >
         {userVizos.length === 0 ? (
