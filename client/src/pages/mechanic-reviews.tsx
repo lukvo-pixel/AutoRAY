@@ -9,7 +9,7 @@ import type { MechanicReview } from "@shared/schema";
 export default function MechanicReviews() {
   const { mechanicId } = useMechanicContext();
 
-  const { data: reviewsData = { reviews: [] }, isLoading } = useQuery<{ reviews: MechanicReview[] }>({
+  const { data: reviewsData = { reviews: [] }, isLoading, isError } = useQuery<{ reviews: MechanicReview[] }>({
     queryKey: ["/api/mechanics", mechanicId, "reviews"],
     queryFn: async () => {
       if (!mechanicId) return { reviews: [] };
@@ -17,14 +17,23 @@ export default function MechanicReviews() {
       return response.json();
     },
     enabled: !!mechanicId,
+    retry: 1,
   });
 
   const reviews = reviewsData.reviews || [];
 
-  if (isLoading) {
+  if (isLoading && !mechanicId) {
     return (
       <div className="p-8 flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-cyan-300" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-8">
+        <p className="text-red-400 text-sm">Error loading reviews. Please refresh.</p>
       </div>
     );
   }
