@@ -648,8 +648,8 @@ export default function VehicleForm() {
                     const isInvalid = touchedFields.has("condition") && form.formState.errors.condition;
                     return (
                       <FormItem data-field="condition">
-                        <FormLabel className="text-white/80">Vehicle Condition</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormLabel className={cn("text-white/80", form.formState.errors.condition && "text-red-400")}>Vehicle Condition</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value || ""}>
                           <FormControl>
                             <SelectTrigger 
                               data-testid="select-vehicle-condition"
@@ -1047,8 +1047,7 @@ export default function VehicleForm() {
                                 placeholder="e.g., 45000"
                                 data-testid="input-last-service-mileage"
                                 className={cn("bg-white/5 border-white/10", isInvalid && "border-red-400/50")}
-                                {...field}
-                                value={field.value ?? ""}
+                                value={field.value ? String(field.value) : ""}
                                 onBlur={() => handleFieldBlur("lastServiceMileage")}
                                 onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                               />
@@ -1074,7 +1073,6 @@ export default function VehicleForm() {
                                 type="date"
                                 data-testid="input-last-service-date"
                                 className={cn("bg-white/5 border-white/10", isInvalid && "border-red-400/50")}
-                                {...field}
                                 value={field.value ? (typeof field.value === 'string' ? field.value : new Date(field.value).toISOString().split('T')[0]) : ""}
                                 onBlur={() => handleFieldBlur("lastServiceDate")}
                                 onChange={(e) => field.onChange(e.target.value || undefined)}
