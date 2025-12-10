@@ -5093,10 +5093,12 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "Missing required fields" });
       }
       
+      console.log(`[mark-read] Marking conversation ${conversationId} as read for user ${userId}`);
       await storage.markConversationAsRead(conversationId, userId);
+      console.log(`[mark-read] Successfully marked conversation ${conversationId} as read`);
       res.json({ success: true });
     } catch (error: any) {
-      console.error("Error marking conversation as read:", error);
+      console.error("[mark-read] Error marking conversation as read:", error);
       res.status(500).json({ error: "Failed to mark as read" });
     }
   });
