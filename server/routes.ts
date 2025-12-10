@@ -6234,7 +6234,7 @@ You behave EXACTLY like a real professional mechanic.
   app.get("/api/mechanics/:id/reviews", async (req: any, res) => {
     try {
       const { id } = req.params;
-      const reviews = await storage.db.query.mechanicReviews.findMany({
+      const reviews = await db.query.mechanicReviews.findMany({
         where: (table) => eq(table.mechanicId, id),
         orderBy: (table) => [desc(table.createdAt)],
       });
@@ -6278,7 +6278,7 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       // Create review
-      const newReview = await storage.db.insert(mechanicReviews).values({
+      const newReview = await db.insert(mechanicReviews).values({
         mechanicId: mechanicId2,
         userId,
         rating: parseInt(rating),
@@ -6287,7 +6287,7 @@ You behave EXACTLY like a real professional mechanic.
       }).returning();
 
       // Update mechanic rating and review count
-      const allReviews = await storage.db.query.mechanicReviews.findMany({
+      const allReviews = await db.query.mechanicReviews.findMany({
         where: (table) => eq(table.mechanicId, mechanicId2),
       });
 
