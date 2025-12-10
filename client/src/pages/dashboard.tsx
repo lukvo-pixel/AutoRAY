@@ -326,8 +326,9 @@ function NHTSAIntelligenceCard({ vehicleId }: { vehicleId: string }) {
   }
 
   const intelligence = nhtsaData?.intelligence;
+  const vinAvailable = intelligence?.available === true;
   
-  if (!intelligence || intelligence.available === false) {
+  if (!intelligence || !vinAvailable) {
     return (
       <div className="space-y-7">
         <div className="flex items-center gap-2.5">
@@ -583,7 +584,7 @@ function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicl
   });
 
   const intelligence = nhtsaData?.intelligence;
-  const vinAvailable = intelligence?.available !== false;
+  const vinAvailable = intelligence?.available === true;
   const recalls = nhtsaData?.recalls || [];
   const recallCount = recalls.length;
 

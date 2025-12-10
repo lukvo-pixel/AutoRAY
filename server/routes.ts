@@ -34,7 +34,8 @@ import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import OpenAI from "openai";
 import { recalculateVehicleInsights, logMileage, getVehicleInsights, getVehicleConditionAnalysis } from "./services/vehicleInsightsService";
-import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
+import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore, isValidVin } from "./services/nhtsaService";
+import { buildNHTSAIntelligence } from "./evosync/NHTSAIntelligence";
 import { getVehicleValuation, shouldRefreshValuation, calculateNextRefreshDate } from "./services/marketCheckService";
 
 // NHTSA Data Orchestrator - single function for fetch + persist + insights recalculation
@@ -45,20 +46,57 @@ async function updateNhtsaVehicleData(vehicleId: string): Promise<{
   specs: any;
   recallSeverity: any;
   safetyScore: number;
+  intelligence: any;
 }> {
   const vehicle = await storage.getVehicle(vehicleId);
   if (!vehicle) {
     throw new Error(`Vehicle ${vehicleId} not found`);
   }
 
-  console.log(`[NHTSA Orchestrator] Fetching data for vehicle ${vehicleId}...`);
+  const vin = vehicle.vin?.trim() || null;
   
-  const nhtsaData = await fetchAllNhtsaData(
-    vehicle.vin || null,
+  if (!isValidVin(vin)) {
+    console.log(`[NHTSA Orchestrator] Skipping vehicle ${vehicleId} - VIN required for NHTSA data`);
+    const emptyIntelligence = {
+      available: false,
+      message: 'VIN required for NHTSA Safety Intelligence. Enter a valid 17-character VIN to enable real recall data and safety analysis.',
+      vehicleId,
+      make: vehicle.make,
+      model: vehicle.model,
+      year: vehicle.year,
+      vin: null,
+      generatedAt: new Date(),
+      severityScore: 0,
+      recommendedActions: [],
+    };
+    
+    await storage.updateVehicle(vehicleId, {
+      nhtsaIntelligence: emptyIntelligence as any,
+      nhtsaLastUpdated: new Date(),
+    });
+    
+    return {
+      success: false,
+      recalls: [],
+      safetyRatings: null,
+      specs: null,
+      recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
+      safetyScore: 0,
+      intelligence: emptyIntelligence,
+    };
+  }
+
+  console.log(`[NHTSA Orchestrator] Fetching data for vehicle ${vehicleId} (VIN: ${vin})...`);
+  
+  const intelligence = await buildNHTSAIntelligence(
+    vehicleId,
+    vin,
     vehicle.make,
     vehicle.model,
     vehicle.year
   );
+
+  const nhtsaData = intelligence.rawData;
 
   await storage.updateVehicle(vehicleId, {
     nhtsaMake: nhtsaData.vinDecoded?.make || null,
@@ -67,6 +105,11 @@ async function updateNhtsaVehicleData(vehicleId: string): Promise<{
     nhtsaRecalls: nhtsaData.recalls,
     nhtsaSafetyRatings: nhtsaData.safetyRatings,
     nhtsaSpecs: nhtsaData.vinDecoded,
+    nhtsaComplaints: nhtsaData.complaints as any,
+    nhtsaInvestigations: nhtsaData.investigations as any,
+    nhtsaCommunications: nhtsaData.communications as any,
+    nhtsaCrashTests: nhtsaData.crashTests as any,
+    nhtsaIntelligence: intelligence as any,
     nhtsaLastUpdated: new Date(),
   });
 
@@ -90,6 +133,7 @@ async function updateNhtsaVehicleData(vehicleId: string): Promise<{
     specs: nhtsaData.vinDecoded,
     recallSeverity,
     safetyScore,
+    intelligence,
   };
 }
 
@@ -1302,7 +1346,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`[NHTSA GET] Data stale for vehicle ${vehicleId}, triggering refresh...`);
         try {
           const result = await updateNhtsaVehicleData(vehicleId);
-          const refreshedVehicle = await storage.getVehicle(vehicleId);
           return res.json({
             vehicleId: vehicle.id,
             nhtsaMake: result.specs?.make || null,
@@ -1314,7 +1357,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             safetyRatings: result.safetyRatings,
             safetyScore: result.safetyScore,
             specs: result.specs,
-            intelligence: refreshedVehicle?.nhtsaIntelligence || null,
+            intelligence: result.intelligence,
             lastUpdated: new Date(),
           });
         } catch (refreshError) {
@@ -1329,22 +1372,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const recallSeverity = calculateRecallSeverity(recalls);
       const safetyScore = calculateSafetyScore(safetyRatings);
 
+      // Normalize intelligence response - ensure available flag is set based on VIN validity
+      const storedIntelligence = vehicle.nhtsaIntelligence as any;
+      const hasValidVin = isValidVin(vehicle.vin?.trim() || null);
+      
+      // If VIN is not valid or intelligence doesn't have explicit available:true, mark as unavailable
+      const normalizedIntelligence = (!hasValidVin || storedIntelligence?.available !== true)
+        ? {
+            available: false,
+            message: 'VIN required for NHTSA Safety Intelligence. Enter a valid 17-character VIN to enable real recall data and safety analysis.',
+            vehicleId: vehicle.id,
+            make: vehicle.make,
+            model: vehicle.model,
+            year: vehicle.year,
+            vin: null,
+            generatedAt: storedIntelligence?.generatedAt || new Date(),
+            severityScore: 0,
+            recommendedActions: [],
+          }
+        : storedIntelligence;
+
       res.json({
         vehicleId: vehicle.id,
         nhtsaMake: vehicle.nhtsaMake,
         nhtsaModel: vehicle.nhtsaModel,
         nhtsaYear: vehicle.nhtsaYear,
-        recalls: recalls,
-        recallCount: recalls.length,
-        recallSeverity: recallSeverity,
-        safetyRatings: safetyRatings,
-        safetyScore: safetyScore,
-        specs: vehicle.nhtsaSpecs,
-        complaints: vehicle.nhtsaComplaints,
-        investigations: vehicle.nhtsaInvestigations,
-        communications: vehicle.nhtsaCommunications,
-        crashTests: vehicle.nhtsaCrashTests,
-        intelligence: vehicle.nhtsaIntelligence,
+        recalls: hasValidVin ? recalls : [],
+        recallCount: hasValidVin ? recalls.length : 0,
+        recallSeverity: hasValidVin ? recallSeverity : { count: 0, severity: 'none', impactScore: 0 },
+        safetyRatings: hasValidVin ? safetyRatings : null,
+        safetyScore: hasValidVin ? safetyScore : 0,
+        specs: hasValidVin ? vehicle.nhtsaSpecs : null,
+        complaints: hasValidVin ? vehicle.nhtsaComplaints : [],
+        investigations: hasValidVin ? vehicle.nhtsaInvestigations : [],
+        communications: hasValidVin ? vehicle.nhtsaCommunications : [],
+        crashTests: hasValidVin ? vehicle.nhtsaCrashTests : null,
+        intelligence: normalizedIntelligence,
         lastUpdated: vehicle.nhtsaLastUpdated,
       });
     } catch (error) {
