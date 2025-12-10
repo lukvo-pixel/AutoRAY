@@ -350,7 +350,7 @@ export default function MechanicProfile() {
                   <div className="flex items-start justify-between">
                     <p className="font-semibold text-sm text-white/80">{review.userId}</p>
                     <p className="text-xs text-white/40">
-                      {new Date(review.createdAt).toLocaleDateString()}
+                      {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
