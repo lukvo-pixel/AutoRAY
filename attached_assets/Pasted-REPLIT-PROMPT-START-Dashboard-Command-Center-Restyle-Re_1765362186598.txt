@@ -1,0 +1,136 @@
+REPLIT PROMPT START
+
+🔧 Dashboard Command Center — Restyle + Replace
+
+Please update the Dashboard layout with the following changes:
+
+1. DELETE the TOP Command Center completely
+
+Remove the entire first Command Center block, including:
+
+the title
+
+the mileage row
+
+the Talk to EvoSync, 3D Hologram, Maintenance buttons
+
+the top VIN pill
+
+Make sure only the second (bottom) Command Center remains.
+
+2. RESTYLE the bottom Command Center to match the second command center’s newer theme
+
+Apply a darker glassmorphic design and update the shape, spacing, and grouping.
+
+Apply these styles:
+
+Rounded edges: rounded-2xl
+
+Dark glass panel: bg-white/5 backdrop-blur-xl border border-white/10
+
+Softer shadows: shadow-[0_0_20px_rgba(0,0,0,0.4)]
+
+Padding: p-6 space-y-4
+
+Text color: text-white/80
+
+Wrap the entire bottom command center in a glass container like:
+
+<div className="
+  rounded-2xl 
+  bg-white/5 
+  backdrop-blur-xl 
+  border border-white/10 
+  p-6 
+  space-y-4 
+  text-white
+">
+
+3. Restyle the Health Alert to match the new theme
+
+Replace the red banner styling with a more subtle glass alert:
+
+<div className="
+  bg-red-500/10 
+  border border-red-500/20 
+  text-red-300 
+  rounded-xl 
+  p-4 
+  backdrop-blur-xl
+">
+
+
+Keep the “Ask EvoSync” button but make it:
+
+<button className="
+  bg-red-500/30 
+  border border-red-500/20 
+  text-red-200 
+  px-4 py-2 
+  rounded-xl 
+  backdrop-blur-xl
+">
+
+4. Restyle the “Next Booking” card
+
+Do NOT delete anything — only redesign the visuals.
+
+Use a darker glass card with subtle borders:
+
+<div className="
+  bg-white/5 
+  border border-white/10 
+  backdrop-blur-xl 
+  rounded-xl 
+  p-5 
+  text-white/80 
+  space-y-2
+">
+
+Update status pill:
+<div className="
+  bg-yellow-500/20 
+  text-yellow-300 
+  px-3 py-1 
+  rounded-full 
+  text-sm font-medium
+">
+  Pending
+</div>
+
+
+Buttons:
+
+<button className="
+  w-full 
+  bg-white/10 
+  hover:bg-white/20 
+  border border-white/20 
+  text-white 
+  py-2 rounded-xl 
+  backdrop-blur-lg
+">
+  View Appointment
+</button>
+
+<button className="
+  w-full 
+  bg-red-500/20 
+  hover:bg-red-500/30 
+  border border-red-500/20 
+  text-red-300 
+  py-2 rounded-xl 
+  backdrop-blur-lg
+">
+  Cancel Appointment
+</button>
+
+5. KEEP everything else exactly the same
+
+No logic changes
+No API changes
+No removal of alerts
+No adjustment to booking data
+Just redesign and remove the duplicate top section
+
+REPLIT PROMPT END

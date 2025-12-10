@@ -1399,87 +1399,8 @@ export default function Dashboard() {
       backdropFilter: "blur(20px)",
     }}>
 
-      {/* Command Center - Vehicle monitoring and quick actions */}
-      {activeVehicle && (
-        <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(0,255,255,0.05)] p-6 flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-xl text-white/90 font-semibold">Command Center</h2>
-              <p className="text-sm text-white/40">EvoSync AI monitoring your vehicle in real time</p>
-            </div>
-            
-            {/* VIN Glass Pill */}
-            {activeVehicle.vin && (
-              <div className="bg-white/5 backdrop-blur-md border border-white/10 px-4 py-1 rounded-full text-[11px] text-white/60 tracking-widest whitespace-nowrap">
-                VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
-              </div>
-            )}
-          </div>
-
-          {/* Vehicle Title and Specs */}
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold text-white">
-              {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
-              {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
-            </h3>
-            <div className="flex gap-4 text-white/50 text-sm">
-              <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
-              {activeVehicle.vehicleType && <span>•</span>}
-              {activeVehicle.vehicleType === 'electric' ? (
-                <span>Electric</span>
-              ) : activeVehicle.vehicleType === 'hybrid' ? (
-                <span>Hybrid</span>
-              ) : activeVehicle.vehicleType === 'diesel' ? (
-                <span>Diesel</span>
-              ) : (
-                <span>Gas</span>
-              )}
-            </div>
-          </div>
-
-          {/* VIN Required Banner */}
-          {!activeVehicle.vin && (
-            <div className="bg-amber-500/20 border border-amber-500/30 rounded-2xl p-4">
-              <p className="text-sm text-amber-300 font-medium mb-3">Add your VIN to enable NHTSA Safety Intelligence</p>
-              <Button asChild size="sm" variant="outline" className="border-amber-500/30 text-amber-300 hover:bg-amber-500/10">
-                <Link href={`/vehicles/${activeVehicle.id}/edit`}>
-                  Add VIN
-                </Link>
-              </Button>
-            </div>
-          )}
-
-          {/* Quick Action Buttons */}
-          <div className="flex gap-3">
-            <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
-              <Link href="/ai-assistant">
-                <Sparkles className="h-3 w-3 mr-1" />
-                Talk to EvoSync
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Gauge className="h-3 w-3 mr-1" />
-                3D Hologram
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm">
-              <Link href="/maintenance-plan">
-                <Calendar className="h-3 w-3 mr-1" />
-                Maintenance
-              </Link>
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Header with EvoSync presence - Command Center Content */}
-      <div className="command-bar relative overflow-hidden rounded-2xl p-6 premium-transition">
-        <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/5 rounded-full blur-2xl -z-10" />
-        <div className="absolute -bottom-8 -left-8 w-56 h-56 bg-purple-500/5 rounded-full blur-2xl -z-10" />
-        
+      {/* Command Center - EvoSync System Monitoring */}
+      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-6 space-y-4 text-white command-bar relative overflow-hidden premium-transition">
         <div className="relative z-10 space-y-3">
           {/* EvoSync System Status */}
           <div className="flex items-start gap-2">
@@ -1543,16 +1464,14 @@ export default function Dashboard() {
 
           {/* AI Health Alert - Auto-triggered when system drops below 50% */}
           {aiHealthAlert && (
-            <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-500/20 via-orange-500/15 to-transparent border border-red-500/30 animate-pulse">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-300 rounded-xl p-4 backdrop-blur-xl">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-red-500/20">
-                    <AlertTriangle className="h-5 w-5 text-red-400" />
-                  </div>
+                  <AlertTriangle className="h-5 w-5 text-red-400 flex-shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-red-400">System Health Alert</p>
-                    <p className="text-xs text-muted-foreground">
-                      Your {aiHealthAlert.system} health dropped to {aiHealthAlert.score}%. Want help figuring out next steps?
+                    <p className="text-sm font-semibold text-red-200">System Health Alert</p>
+                    <p className="text-xs text-red-300/70">
+                      Your {aiHealthAlert.system} health dropped to {aiHealthAlert.score}%. Want help?
                     </p>
                   </div>
                 </div>
@@ -1560,7 +1479,8 @@ export default function Dashboard() {
                   <Button 
                     asChild 
                     size="sm" 
-                    className="bg-gradient-to-r from-red-500 to-orange-500 hover-elevate"
+                    className="bg-red-500/30 border border-red-500/20 text-red-200 hover:bg-red-500/40"
+                    variant="outline"
                     data-testid="button-ai-health-alert"
                   >
                     <Link href={`/ai-assistant?alert=${encodeURIComponent(`My ${aiHealthAlert.system} health is at ${aiHealthAlert.score}%. What should I do?`)}`}>
@@ -1572,7 +1492,6 @@ export default function Dashboard() {
                     type="button"
                     onClick={() => {
                       if (aiHealthAlert) {
-                        // Add to dismissed set
                         setDismissedAlerts(prev => {
                           const updated = new Set(prev);
                           updated.add(aiHealthAlert.system);
@@ -1585,7 +1504,7 @@ export default function Dashboard() {
                     data-testid="button-dismiss-health-alert"
                     aria-label="Dismiss alert"
                   >
-                    <X className="h-4 w-4 text-red-400" />
+                    <X className="h-4 w-4 text-red-300" />
                   </button>
                 </div>
               </div>
@@ -1606,11 +1525,9 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Next Booking Tile - Compact square tile under Maintenance */}
-          <div className="w-full border-t border-primary/10 pt-2.5">
-            <div className="max-w-xs">
-              <NextBookingTile />
-            </div>
+          {/* Next Booking Tile - Glass card */}
+          <div className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-xl p-5 text-white/80 space-y-2">
+            <NextBookingTile />
           </div>
           
           {/* Bottom Row: Vehicle Selector + Description */}
