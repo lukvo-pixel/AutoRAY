@@ -1394,7 +1394,7 @@ export default function Dashboard() {
 
   // Main dashboard return with all content
   return (
-    <div className={`min-h-screen max-w-[1600px] mx-auto px-10 py-6 space-y-10 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
+    <div className={`min-h-screen w-full py-6 space-y-10 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
