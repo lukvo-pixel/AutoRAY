@@ -1,0 +1,137 @@
+Update the styling of the entire Vizo Feed (client/src/pages/vizo.tsx) so that the color theme is identical to the main EvoSync dashboard.
+
+MATCH THESE DASHBOARD COLORS:
+
+Background gradient:
+
+from-[#06121E] → to-[#0A1930]
+
+Glass cards:
+
+bg-white/5 with backdrop-blur-xl
+
+Borders: border border-white/10
+
+Accent glow:
+
+shadow-cyan-400/20 or shadow-blue-500/20
+
+Text color:
+
+text-white or text-white/80
+
+No purple gradient at all.
+
+🔧 REQUIRED CHANGES IN Vizo Feed Styling
+1. Update MAIN PAGE BACKGROUND
+
+Replace any purple / magenta gradient with:
+
+className="min-h-screen w-full bg-gradient-to-br from-[#06121E] to-[#0A1930] text-white"
+
+
+This must wrap the entire Vizo layout, not just the reel container.
+
+2. Fix REEL CARD to match glass theme
+
+Every reel (the tall video container) should be styled like:
+
+className="
+  backdrop-blur-xl 
+  bg-white/5 
+  border border-white/10 
+  shadow-2xl 
+  rounded-[32px]
+  overflow-hidden
+"
+
+
+Remove:
+
+purple glow
+
+bright white shadows
+
+neon colors unless soft cyan
+
+3. Update SIDE ACTION BAR (like/comment/etc)
+
+Current: mismatched colors
+New glass style:
+
+className="
+  backdrop-blur-lg 
+  bg-white/5 
+  border border-white/10 
+  rounded-3xl 
+  shadow-lg 
+  p-3 flex flex-col space-y-6
+"
+
+
+Hover glow:
+
+hover:shadow-cyan-400/30 hover:border-cyan-400/30
+
+4. Fix Vizo | Live Label
+
+It should match the dashboard glass tags:
+
+className="
+  px-4 py-1 
+  rounded-full 
+  bg-white/10 
+  backdrop-blur-md 
+  border border-white/10 
+  text-white/70 
+  text-sm 
+  mx-auto mt-3
+"
+
+
+Remove bright blues/purples.
+
+5. Fix COMMENTS drawer to match theme
+
+Use:
+
+bg-white/5 
+backdrop-blur-xl 
+border border-white/10
+shadow-xl
+text-white
+
+
+Remove purple / blur overlay behind the video.
+
+6. Remove ANY leftover purple backgrounds anywhere in Vizo
+
+Search for these colors and replace:
+
+#2F0743
+
+#41295a
+
+from-purple / to-purple
+
+Any magenta or pinkish gradients
+
+Replace with:
+
+from-[#06121E]
+
+to-[#0A1930]
+
+7. Ensure the WHOLE Vizo page uses the same global layout container as Dashboard
+
+Use the same wrapper component if one exists:
+
+same padding
+
+same max-width
+
+same spacing system
+
+same shadows
+
+If needed, wrap Vizo content in the same <div className="px-6 py-8"> layout your dashboard uses.

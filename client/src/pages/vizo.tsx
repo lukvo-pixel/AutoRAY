@@ -438,6 +438,17 @@ export default function Vizo() {
       trackViewMutation.mutate(newVizo.id);
     }
     
+    // CRITICAL: Ensure the video element plays immediately
+    if (newVizo.mediaType === 'video') {
+      const videoElement = videoRefs.current.get(newVizo.id);
+      if (videoElement) {
+        // Wait a tick to ensure the element is fully rendered
+        setTimeout(() => {
+          videoElement.play().catch(err => console.log('[Vizo] Play failed:', err));
+        }, 0);
+      }
+    }
+    
     // CRITICAL: Clear pending listeners ONLY for videos that are NOT the newly activated one
     // This prevents stale listeners from restarting old videos while preserving the active clip's listener
     pendingActivationListeners.current.forEach((listener, vizoId) => {
@@ -1335,11 +1346,12 @@ export default function Vizo() {
     const animate = () => {
       frame += 0.005;
       
-      // Create animated gradient background
+      // Create animated gradient background - matching EvoSync dashboard colors
       const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      gradient.addColorStop(0, `hsla(${180 + Math.sin(frame) * 30}, 70%, 15%, 1)`);
-      gradient.addColorStop(0.5, `hsla(${270 + Math.cos(frame) * 20}, 60%, 10%, 1)`);
-      gradient.addColorStop(1, `hsla(${220 + Math.sin(frame * 1.5) * 25}, 65%, 12%, 1)`);
+      // from-[#06121E] to-[#0A1930] with subtle animation
+      gradient.addColorStop(0, `hsla(220, 80%, 8%, 1)`);
+      gradient.addColorStop(0.5, `hsla(200, 60%, 7%, 1)`);
+      gradient.addColorStop(1, `hsla(210, 70%, 8%, 1)`);
       
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1434,10 +1446,7 @@ export default function Vizo() {
 
   return (
     <div 
-      className="fixed inset-0 w-full h-full"
-      style={{
-        background: 'linear-gradient(135deg, rgba(20,35,55,0.95) 0%, rgba(35,20,55,0.95) 100%)',
-      }}
+      className="fixed inset-0 w-full h-full bg-gradient-to-br from-[#06121E] to-[#0A1930]"
     >
       {/* Animated Background Canvas */}
       <canvas 
