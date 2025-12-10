@@ -180,13 +180,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         };
       });
       
-      // Always update conversation lists and unread counts
+      // Always update conversation lists and unread counts - REFETCH immediately for real-time updates
       if (channel === 'vizo') {
-        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+        queryClient.refetchQueries({ queryKey: ["/messages/vizo"], exact: true });
+        queryClient.refetchQueries({ queryKey: ["/api/chat/unread/vizo"], exact: true });
       } else {
-        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+        queryClient.refetchQueries({ queryKey: ["/messages/mechanics"], exact: true });
+        queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"], exact: true });
       }
     } else if (event.type === 'conversation_update') {
       const { updateType } = event.payload || {};
