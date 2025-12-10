@@ -1217,7 +1217,7 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
       .where(
         and(
-          eq(chatConversations.mechanicId, mechanicUserId),
+          eq(chatConversations.mechanicId, mechanicId),
           not(eq(chatMessages.senderId, mechanicUserId)),
           eq(chatMessages.isRead, 0)
         )
