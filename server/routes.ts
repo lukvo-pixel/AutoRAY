@@ -5194,6 +5194,9 @@ You behave EXACTLY like a real professional mechanic.
       // Mark conversation as read
       await storage.markConversationAsRead(conversationId, userId);
       
+      // Get user data for the conversation
+      const user = await storage.getUser(conversation.userId);
+      
       const formattedMessages = messages.map((msg: any) => ({
         id: msg.id,
         senderId: msg.senderId,
@@ -5208,7 +5211,19 @@ You behave EXACTLY like a real professional mechanic.
         readAt: msg.readAt,
         createdAt: msg.createdAt,
       }));
-      res.json({ conversation: { id: conversationId }, messages: formattedMessages });
+      res.json({ 
+        conversation: { 
+          id: conversationId,
+          user: user ? {
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            profileImageUrl: user.profileImageUrl
+          } : null,
+          lastMessageAt: conversation.lastMessageAt
+        }, 
+        messages: formattedMessages 
+      });
     } catch (error: any) {
       console.error("[/api/chat/messages] Error:", error);
       res.status(500).json({ error: "Failed to fetch messages" });
