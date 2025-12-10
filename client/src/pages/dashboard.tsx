@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { CollapsibleGlassCard } from "@/components/collapsible-glass-card";
 import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
@@ -1836,8 +1837,13 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Advanced AI Insights Panel - Now Below Predictive Maintenance */}
-      <div className="w-full">
+      {/* AI Recommendations */}
+      <CollapsibleGlassCard 
+        title="Smart Analytics" 
+        icon={<Brain className="h-5 w-5 text-purple-400" />}
+        defaultOpen={true}
+        testId="card-ai-insights"
+      >
         <AdvancedAIInsights 
           vehicle={activeVehicle}
           vehicleId={activeVehicle?.id}
@@ -1845,34 +1851,55 @@ export default function Dashboard() {
           analytics={aiAnalytics || vehicleAnalytics}
           isMaintenanceMissingRisk={isMaintenanceMissingRisk}
         />
-      </div>
+      </CollapsibleGlassCard>
 
-      {/* Condition Diagnostics - Issues detected from vehicle notes */}
+      {/* Condition Diagnostics */}
       {activeVehicle && (
-        <div className="w-full">
+        <CollapsibleGlassCard 
+          title="Condition & Diagnostics" 
+          icon={<AlertCircle className="h-5 w-5 text-amber-400" />}
+          defaultOpen={true}
+          testId="card-condition"
+        >
           <ConditionDiagnosticsCard 
             insights={vehicleInsights} 
             isLoading={vehicleInsightsLoading} 
           />
-        </div>
+        </CollapsibleGlassCard>
       )}
 
-      {/* NHTSA Safety & Recalls - Official government recall and safety data */}
+      {/* NHTSA Safety & Recalls */}
       {activeVehicle && (
-        <div className="w-full">
+        <CollapsibleGlassCard 
+          title="Safety & Recall Alerts" 
+          icon={<AlertTriangle className="h-5 w-5 text-red-400" />}
+          defaultOpen={true}
+          testId="card-safety"
+        >
           <NHTSASafetyCard vehicleId={activeVehicle.id} showNewRecallAnimation={newRecallsDetected} />
-        </div>
+        </CollapsibleGlassCard>
       )}
 
-      {/* NHTSA Intelligence Analysis - Deep AI analysis of all NHTSA data */}
+      {/* NHTSA Intelligence Analysis */}
       {activeVehicle && (
-        <div className="w-full">
+        <CollapsibleGlassCard 
+          title="NHTSA Intelligence Analysis" 
+          icon={<Gauge className="h-5 w-5 text-cyan-400" />}
+          defaultOpen={false}
+          testId="card-nhtsa-intelligence"
+        >
           <NHTSAIntelligenceCard vehicleId={activeVehicle.id} />
-        </div>
+        </CollapsibleGlassCard>
       )}
 
-      {/* Vehicle System Health Grid - Three Column Responsive Layout */}
-      <div id="vehicle-system-health">
+      {/* System Risk Analysis - Vehicle System Health Grid */}
+      <CollapsibleGlassCard 
+        title="System Risk Analysis" 
+        icon={<BarChart3 className="h-5 w-5 text-emerald-400" />}
+        defaultOpen={true}
+        testId="card-system-health"
+      >
+        <div id="vehicle-system-health">
       {systemHealthLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(12)].map((_, i) => <Skeleton key={i} className="h-24" />)}
@@ -2043,10 +2070,20 @@ export default function Dashboard() {
           })()}
         </div>
       )}
-      </div>
+        </div>
+      </CollapsibleGlassCard>
 
-      {/* Performance Insights Card - Real Data Fetching */}
-      {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
+      {/* Performance Insights */}
+      {activeVehicle && (
+        <CollapsibleGlassCard 
+          title="Performance Insights" 
+          icon={<Gauge className="h-5 w-5 text-cyan-400" />}
+          defaultOpen={false}
+          testId="card-performance"
+        >
+          <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />
+        </CollapsibleGlassCard>
+      )}
 
       {/* Vehicle Stats Section - 3 Cards Top Row, 1 Card Bottom */}
       <div className="space-y-7">
