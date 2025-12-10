@@ -105,6 +105,44 @@ export default function ChatPage() {
       }
     }
   }, [location, activeTab]);
+  
+  useEffect(() => {
+    setActiveConversation(selectedConversation);
+    setNotificationActiveTab(activeTab);
+    
+    // Clear unread badge when opening conversation
+    if (selectedConversation) {
+      try {
+        // Mark as read on backend
+        apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
+        
+        // Immediately update UI state to clear unread count in sidebar
+        if (activeTab === "mechanic") {
+          queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
+            if (!Array.isArray(old)) return old;
+            return old.map((conv: any) => 
+              conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
+            );
+          });
+          // Force immediate refetch to sync with server
+          queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
+          refetchMechanicConversations();
+        } else {
+          queryClient.setQueryData(["/messages/vizo"], (old: any) => {
+            if (!Array.isArray(old)) return old;
+            return old.map((conv: any) => 
+              conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
+            );
+          });
+          // Force immediate refetch to sync with server
+          queryClient.setQueryData(["/api/chat/unread/vizo"], 0);
+          refetchVizoConversations();
+        }
+      } catch (e) {
+        // Silently fail if endpoint doesn't exist
+      }
+    }
+  }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab, refetchMechanicConversations, refetchVizoConversations]);
 
   // Clear caches and reset state when tab switches
   useEffect(() => {
@@ -164,45 +202,6 @@ export default function ChatPage() {
     });
     return Array.from(dedupMap.values());
   }, [rawMechanicConversations]);
-
-  // Mark conversations as read and refetch when selected
-  useEffect(() => {
-    setActiveConversation(selectedConversation);
-    setNotificationActiveTab(activeTab);
-    
-    // Clear unread badge when opening conversation
-    if (selectedConversation) {
-      try {
-        // Mark as read on backend
-        apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
-        
-        // Immediately update UI state to clear unread count in sidebar
-        if (activeTab === "mechanic") {
-          queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
-            if (!Array.isArray(old)) return old;
-            return old.map((conv: any) => 
-              conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
-            );
-          });
-          // Force immediate refetch to sync with server
-          queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
-          refetchMechanicConversations();
-        } else {
-          queryClient.setQueryData(["/messages/vizo"], (old: any) => {
-            if (!Array.isArray(old)) return old;
-            return old.map((conv: any) => 
-              conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
-            );
-          });
-          // Force immediate refetch to sync with server
-          queryClient.setQueryData(["/api/chat/unread/vizo"], 0);
-          refetchVizoConversations();
-        }
-      } catch (e) {
-        // Silently fail if endpoint doesn't exist
-      }
-    }
-  }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab, refetchMechanicConversations, refetchVizoConversations]);
 
   // Handle mechanic parameter from URL to auto-select conversation
   useEffect(() => {
@@ -506,7 +505,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-row h-full w-full overflow-hidden min-h-0" style={{
+    <div className="flex flex-row h-screen overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       <FriendRequestModal

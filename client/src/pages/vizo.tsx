@@ -937,7 +937,7 @@ export default function Vizo() {
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      // Find the most visible video and update both ref and state
+      // Find the most visible video without updating state
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
           const vizoId = (entry.target as HTMLElement).dataset.vizoId;
@@ -945,9 +945,8 @@ export default function Vizo() {
           
           const newIndex = userVizos.findIndex(v => v.id === vizoId);
           if (newIndex !== -1 && newIndex !== currentIndexRef.current) {
-            // Update both ref and state to ensure visibleIndicesSet updates properly
+            // Use ref to trigger activation WITHOUT state update
             currentIndexRef.current = newIndex;
-            setCurrentIndex(newIndex);
             activateClip(newIndex);
           }
         }
