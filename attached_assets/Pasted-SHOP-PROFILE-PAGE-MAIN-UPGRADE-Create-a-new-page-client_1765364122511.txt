@@ -1,0 +1,113 @@
+SHOP PROFILE PAGE (MAIN UPGRADE)
+
+Create a new page:
+
+client/src/pages/mechanics/[id].tsx
+
+6.1 Banner Image (Large)
+<div className="relative w-full h-72 overflow-hidden rounded-3xl mb-6">
+  <img
+    src={mechanic.coverImageUrl}
+    className="w-full h-full object-cover"
+  />
+  <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/50"></div>
+</div>
+
+6.2 Mechanic Header Block
+Name
+⭐ Rating + # reviews
+📍 Distance
+🛠️ Specialties
+Verified Badges
+
+
+Display:
+
+<h1 className="text-white/90 text-3xl font-semibold">{mechanic.name}</h1>
+
+<div className="text-cyan-300/70 mt-1">
+  ⭐ {mechanic.rating} ({mechanic.reviewCount} reviews)
+</div>
+
+<div className="text-white/50 mt-1">
+  📍 {mechanic.distance}
+</div>
+
+
+Tags same as list page.
+
+Badges:
+
+{mechanic.badges?.map(b => (
+  <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 text-xs tracking-wide">
+    {b}
+  </span>
+))}
+
+6.3 Services List
+Oil Change — $45–$75  
+Brake Pads — $120–$180  
+Diagnostics — $100  
+
+
+Add:
+
+<div className="mt-8 bg-white/3 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+  <h2 className="text-white/80 text-xl font-semibold mb-4">Services</h2>
+
+  {mechanic.services?.map(service => (
+    <div className="flex justify-between text-white/60 py-2 border-b border-white/5">
+      <span>{service.name}</span>
+      <span>{service.priceRange}</span>
+    </div>
+  ))}
+</div>
+
+6.4 Business Hours Block
+<div className="mt-8 bg-white/3 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+  <h2 className="text-white/80 text-xl font-semibold mb-4">Business Hours</h2>
+
+  {Object.entries(mechanic.hours || {}).map(([day, hours]) => (
+    <div className="flex justify-between text-white/60 py-2 border-b border-white/5">
+      <span>{day}</span>
+      <span>{hours}</span>
+    </div>
+  ))}
+</div>
+
+6.5 Reviews Section (Glass Cards)
+6.6 Gallery + Videos
+
+Add a gallery grid:
+
+<div className="grid grid-cols-3 gap-4 mt-6">
+  {mechanic.gallery.map(img => (
+    <img src={img} className="rounded-xl object-cover h-28 w-full" />
+  ))}
+</div>
+
+
+Add video support if video URLs exist.
+
+6.7 AI Recommendation Box
+<div className="
+  mt-8 p-6 rounded-2xl bg-gradient-to-r 
+  from-cyan-500/10 to-purple-500/10 
+  border border-white/10
+">
+  <h3 className="text-white/90 font-semibold text-lg">
+    EvoSync Recommendation
+  </h3>
+  <p className="text-white/60 mt-2 text-sm">
+    Based on your vehicle’s year, mileage, and recent diagnostics, this shop is an excellent match for:
+    {aiRecommendedServices.join(", ")}
+  </p>
+</div>
+
+🔟 Ensure Routing Works
+
+Clicking a mechanic opens [id].tsx
+
+Pass mechanic data via React Query or server API
+
+REPLIT PROMPT END

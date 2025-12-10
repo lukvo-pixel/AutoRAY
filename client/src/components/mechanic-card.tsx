@@ -21,10 +21,12 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
     : "Professional automotive service";
 
   const gallery = (mechanic.gallery as string[]) || [];
+  const tags = (mechanic.tags as string[]) || ["Brakes", "Oil Change", "Suspension", "Diagnostics"];
+  const distance = mechanic.distance || "2.4 miles away";
 
   return (
     <div
-      className="rounded-3xl bg-white/3 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.35)] overflow-hidden transition-all hover:shadow-[0_15px_50px_rgba(0,0,0,0.55)] hover:bg-white/5 hover:border-white/15 cursor-pointer flex flex-col h-full w-[360px]"
+      className="rounded-3xl bg-white/3 backdrop-blur-xl border border-white/10 shadow-[0_10px_50px_rgba(0,0,0,0.5)] overflow-hidden w-[360px] transition-all hover:shadow-[0_20px_70px_rgba(0,0,0,0.65)] hover:bg-white/5 hover:border-white/20 cursor-pointer flex flex-col h-full"
       onClick={() => navigate(`/explore/mechanics/${mechanic.id}`)}
       data-testid={`card-mechanic-${mechanic.id}`}
     >
@@ -82,10 +84,28 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           <MechanicRating rating={mechanic.rating} showHover={false} />
         </div>
 
+        {/* Distance */}
+        <div className="flex items-center justify-center gap-1 text-white/50 text-sm mt-1">
+          <span>📍</span>
+          <span>{distance}</span>
+        </div>
+
         {/* Description */}
         <p className="text-white/50 text-sm text-center leading-relaxed line-clamp-2">
           {descriptionPreview}
         </p>
+
+        {/* Shop Tags */}
+        <div className="flex flex-wrap gap-2 mt-3 justify-center">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-white/70 text-xs backdrop-blur-md"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
 
         {/* Button Row - Glass Buttons */}
         <div className="mt-auto pt-4 flex gap-2">

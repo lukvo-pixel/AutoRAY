@@ -603,6 +603,8 @@ export const mechanics: any = pgTable("mechanics", {
   views: integer("views").default(0),
   coverImageUrl: varchar("cover_image_url", { length: 500 }),
   gallery: text("gallery").array().default([]),
+  tags: text("tags").array().default(["Brakes", "Oil Change", "Suspension", "Diagnostics"]),
+  distance: varchar("distance", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
