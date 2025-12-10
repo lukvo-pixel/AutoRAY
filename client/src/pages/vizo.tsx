@@ -210,7 +210,7 @@ export default function Vizo() {
   useVideoPreloader({
     items: preloadableItems,
     currentIndex,
-    preloadCount: 10
+    preloadCount: 15
   });
 
   // Virtualized rendering - only render visible reels for performance
@@ -1441,7 +1441,11 @@ export default function Vizo() {
 
   return (
     <div 
-      className="fixed inset-0 w-full h-full bg-gradient-to-br from-[#06121E] to-[#0A1930]"
+      className="fixed inset-0 w-full h-full"
+      style={{
+        background: `linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)`,
+        zIndex: 0
+      }}
     >
       {/* Animated Background Canvas - disabled to prevent conflicts with gradient */}
       {/* <canvas 
