@@ -285,7 +285,7 @@ export default function VehicleForm() {
           oilType: vehicle.oilType || "",
           drivingBehavior: (vehicle.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
           batteryHealthPercentage: vehicle.batteryHealthPercentage || undefined,
-          warningLights: vehicle.warningLights || "",
+          warningLights: (vehicle.warningLights as WarningLight[]) || [],
           drivingEnvironment: (vehicle.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
           climate: vehicle.climate || "",
           condition: (vehicle?.condition as "Excellent" | "Good" | "Fair" | "Poor" | "Needs Repair") || undefined,

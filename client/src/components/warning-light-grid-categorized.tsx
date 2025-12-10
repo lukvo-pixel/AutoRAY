@@ -35,7 +35,7 @@ export function WarningLightGridCategorized({
   const [selectedLight, setSelectedLight] = useState<WarningLightDefinition | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<CategoryType>>(
-    new Set(["critical", "warning"])
+    new Set<CategoryType>(["critical", "warning"])
   );
 
   // Group lights by category
