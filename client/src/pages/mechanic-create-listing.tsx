@@ -451,43 +451,32 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Animated Blueprint Background */}
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-grid-small-[rgba(59,130,246,0.05)]" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse" />
-      </div>
-
-      <div className="relative z-10 max-w-6xl mx-auto p-6">
-        {/* Header */}
-        <div className="mb-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
-                Create Your Shop Listing
-              </h1>
-              <p className="text-muted-foreground mt-2">
-                Get discovered by vehicle owners. Complete your profile in {STEPS.length} simple steps.
-              </p>
-            </div>
-            <Badge className="bg-primary/20 text-primary border-primary/30 px-4 py-2">
-              Step {currentStep} of {STEPS.length}
-            </Badge>
+      <div className="relative z-10 max-w-6xl mx-auto p-6 pt-12">
+        {/* Header Container - Glass Theme */}
+        <div className="w-3/5 mx-auto bg-white/3 border border-white/5 rounded-3xl backdrop-blur-xl shadow-[0_0_50px_rgba(0,0,0,0.5)] p-8 mb-12 space-y-6 relative overflow-hidden">
+          {/* Subtle Background Illustration */}
+          <div className="absolute inset-0 opacity-5 pointer-events-none flex items-center justify-center">
+            <Wrench className="w-64 h-64 text-cyan-300" />
           </div>
 
-          {/* Progress Bar */}
-          <div className="space-y-2">
-            <div className="h-1 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
+          {/* Content */}
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-start gap-3">
+              <Sparkles className="h-6 w-6 text-cyan-300/80 mt-1 flex-shrink-0" />
+              <h1 className="text-white/90 text-3xl font-semibold">Create Your Mechanic Shop Profile</h1>
             </div>
+            <p className="text-white/50 text-sm">
+              Set up your shop in minutes and unlock bookings, tools, messaging, and EvoSync AI.
+            </p>
           </div>
 
-          {/* Step Indicators */}
-          <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
-            {STEPS.map((step) => (
+          {/* Step Pills - Horizontal */}
+          <div className="flex justify-center gap-4 pt-4">
+            {[
+              { number: 1, label: "Shop Info" },
+              { number: 2, label: "Services" },
+              { number: 3, label: "Verification" }
+            ].map((step) => (
               <button
                 key={step.number}
                 onClick={() => {
@@ -496,21 +485,24 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                     window.scrollTo(0, 0);
                   }
                 }}
-                className={`flex flex-col items-center gap-1 p-3 rounded-lg transition-all ${
+                className={`px-4 py-2 rounded-xl backdrop-blur-md transition-all ${
                   currentStep === step.number
-                    ? "bg-primary/20 border-primary/50 border-2"
-                    : currentStep > step.number
-                      ? "bg-primary/10 border-primary/30 border-2"
-                      : "bg-muted border-muted border-2 opacity-50"
+                    ? "bg-white/10 border border-cyan-400/40 text-cyan-300 shadow-[0_0_20px_rgba(0,200,255,0.2)]"
+                    : "bg-white/5 border border-white/10 text-white/70 hover:bg-white/8"
                 }`}
                 disabled={step.number > currentStep}
+                data-testid={`button-step-${step.number}`}
               >
-                <div className="text-lg">{step.icon}</div>
-                <span className="text-xs font-medium text-center hidden md:inline">
-                  {step.title.split(" ")[0]}
+                <span className="text-sm font-medium">
+                  {step.number === 1 && "①"} {step.number === 2 && "②"} {step.number === 3 && "③"} {step.label}
                 </span>
               </button>
             ))}
+          </div>
+
+          {/* Tagline */}
+          <div className="text-center pt-2">
+            <p className="text-white/40 text-xs">Everything you need to run your shop — fully powered by EvoSync AI.</p>
           </div>
         </div>
 

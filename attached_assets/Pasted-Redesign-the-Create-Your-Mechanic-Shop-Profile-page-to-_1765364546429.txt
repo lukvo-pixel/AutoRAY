@@ -1,0 +1,126 @@
+Redesign the Create Your Mechanic Shop Profile page to match EvoSync’s dark, premium, glass UI theme.
+
+Apply these changes:
+
+1. Replace the large center card
+
+Use a compact glass container:
+
+w-3/5 mx-auto
+
+bg-white/3
+
+border border-white/5
+
+rounded-3xl
+
+backdrop-blur-xl
+
+shadow-[0_0_50px_rgba(0,0,0,0.5)]
+
+Add subtle cyan/purple edge glow
+
+Remove all heavy gradients and bright backgrounds.
+
+2. Redesign the header section
+
+Replace the current header with:
+
+<small icon>  
+<h1 class="text-white/90 text-3xl font-semibold">Create Your Mechanic Shop Profile</h1>
+<p class="text-white/50 text-sm mt-1">
+Set up your shop in minutes and unlock bookings, tools, messaging, and EvoSync AI.
+</p>
+
+3. Replace the 3 big step boxes
+
+Remove them and use a small horizontal step pill group:
+
+① Shop Info     ② Services     ③ Verification
+
+
+Each step pill should:
+
+Have a glass pill background: bg-white/5 border border-white/10
+
+Include backdrop-blur-md
+
+Have cyan text when active
+
+Be clickable to navigate between setup steps
+
+4. Remove the icon row entirely
+
+Delete this entire row:
+
+Instant booking | Messaging | Reviews | AI quoting | etc.
+
+
+It clutters the page.
+
+Replace it with a simple one-line description:
+
+Everything you need to run your shop — fully powered by EvoSync AI.
+
+
+Smaller, subtle, elegant.
+
+5. Button redesign
+
+Replace the current bright button with a minimal glass button:
+
+bg-gradient-to-r from-cyan-500/20 to-purple-500/20
+
+border border-white/10
+
+rounded-2xl
+
+py-3
+
+text-white/80
+
+Glow on hover: hover:shadow-[0_0_25px_rgba(0,255,255,0.3)]
+
+Label:
+
+✨ Create My Shop
+
+6. Optional: Add a faint background illustration
+
+Inside the card container, behind everything:
+
+A super subtle outline/hologram of mechanic tools or EvoSync diamond icon with:
+
+opacity-5
+
+absolute inset-0
+
+pointer-events-none
+
+Gives depth without clutter.
+
+7. Ensure spacing is balanced
+
+Use:
+
+More top padding
+
+Less height overall
+
+Remove excessive empty areas
+
+The final UI should feel:
+
+Clean
+
+Modern
+
+Minimal
+
+Dark
+
+Glassy
+
+Premium (Apple / Tesla style)
+
+REPLIT PROMPT END
