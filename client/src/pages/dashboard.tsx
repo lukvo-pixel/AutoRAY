@@ -32,6 +32,7 @@ import { NextBookingTile } from "@/components/next-booking-tile";
 import { SystemHealthTooltip } from "@/components/system-health-tooltip";
 import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-maintenance";
 import { CalibrationWizard } from "@/components/calibration-wizard";
+import { useNHTSASync } from "@/hooks/useNHTSASync";
 
 // Performance Insights Component - Premium Glassmorphism Design
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
@@ -303,12 +304,35 @@ function ConditionDiagnosticsCard({ insights, isLoading }: { insights: any; isLo
   );
 }
 
-// NHTSA Safety & Recalls Card - Shows official recall and safety rating data
-function NHTSASafetyCard({ vehicleId }: { vehicleId: string }) {
+// NHTSA Safety & Recalls Card - Shows official recall and safety rating data with Tesla-style animations
+function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicleId: string; showNewRecallAnimation?: boolean }) {
+  const [previousRecallCount, setPreviousRecallCount] = useState<number | null>(null);
+  const [animateRecalls, setAnimateRecalls] = useState(false);
+  
   const { data: nhtsaData, isLoading } = useQuery<any>({
-    queryKey: ["/api/nhtsa/vehicle", vehicleId],
+    queryKey: ["/api/nhtsa", vehicleId],
     enabled: !!vehicleId,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
+
+  const recalls = nhtsaData?.recalls || [];
+  const recallCount = recalls.length;
+
+  useEffect(() => {
+    if (previousRecallCount !== null && recallCount > previousRecallCount) {
+      setAnimateRecalls(true);
+      setTimeout(() => setAnimateRecalls(false), 3000);
+    }
+    setPreviousRecallCount(recallCount);
+  }, [recallCount, previousRecallCount]);
+
+  useEffect(() => {
+    if (showNewRecallAnimation) {
+      setAnimateRecalls(true);
+      setTimeout(() => setAnimateRecalls(false), 3000);
+    }
+  }, [showNewRecallAnimation]);
 
   if (isLoading) {
     return (
@@ -323,8 +347,6 @@ function NHTSASafetyCard({ vehicleId }: { vehicleId: string }) {
     return null;
   }
 
-  const recalls = nhtsaData.recalls || [];
-  const recallCount = recalls.length;
   const recallSeverity = nhtsaData.recallSeverity || { severity: 'none', impactScore: 0 };
   const safetyRatings = nhtsaData.safetyRatings;
   const safetyScore = nhtsaData.safetyScore || 50;
@@ -350,17 +372,26 @@ function NHTSASafetyCard({ vehicleId }: { vehicleId: string }) {
   return (
     <div className="space-y-7">
       <div className="flex items-center gap-2.5">
-        <ShieldAlert className="h-5 w-5 text-cyan-400" />
+        <ShieldAlert className={`h-5 w-5 ${animateRecalls ? 'text-red-400 animate-pulse' : 'text-cyan-400'} transition-colors duration-500`} />
         <h2 className="text-base font-semibold text-white tracking-tight">Safety & Recall Alerts</h2>
         {recallCount > 0 && (
-          <span className={`text-xs px-2 py-0.5 rounded-full ${severityColors.bg} ${severityColors.text} border ${severityColors.border} uppercase tracking-wider font-medium`}>
+          <span 
+            className={`text-xs px-2 py-0.5 rounded-full ${severityColors.bg} ${severityColors.text} border ${severityColors.border} uppercase tracking-wider font-medium transition-all duration-700 ${
+              animateRecalls ? 'scale-110 shadow-[0_0_15px_rgba(239,68,68,0.5)]' : 'scale-100'
+            }`}
+          >
             {recallCount} Recall{recallCount !== 1 ? 's' : ''}
           </span>
+        )}
+        {animateRecalls && (
+          <span className="text-xs text-red-400 animate-pulse font-medium">New!</span>
         )}
       </div>
 
       <div
-        className="transition-all duration-300"
+        className={`transition-all duration-700 ${
+          animateRecalls ? 'scale-[1.02] shadow-[0_0_25px_rgba(239,68,68,0.3)]' : 'scale-100'
+        }`}
         style={{
           background: 'rgba(15, 20, 35, 0.45)',
           backdropFilter: 'blur(12px)',
@@ -494,6 +525,19 @@ export default function Dashboard() {
   const notificationShownRef = useRef<Set<string>>(new Set());
   const [lastMessageTime, setLastMessageTime] = useState<number>(Date.now());
   const [lastServiceTime, setLastServiceTime] = useState<number>(Date.now());
+
+  const { newRecallsDetected, isConnected: nhtsaSyncConnected } = useNHTSASync({
+    onNewRecalls: (results) => {
+      const totalNewRecalls = results.reduce((sum, r) => sum + r.recallCount, 0);
+      if (totalNewRecalls > 0) {
+        toast({
+          title: "New Safety Recall Detected",
+          description: `${totalNewRecalls} new recall${totalNewRecalls > 1 ? 's' : ''} found for your vehicle${results.length > 1 ? 's' : ''}. Check the Safety & Recall section below.`,
+          variant: "destructive",
+        });
+      }
+    },
+  });
 
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
@@ -1514,7 +1558,7 @@ export default function Dashboard() {
       {/* NHTSA Safety & Recalls - Official government recall and safety data */}
       {activeVehicle && (
         <div className="w-full">
-          <NHTSASafetyCard vehicleId={activeVehicle.id} />
+          <NHTSASafetyCard vehicleId={activeVehicle.id} showNewRecallAnimation={newRecallsDetected} />
         </div>
       )}
 

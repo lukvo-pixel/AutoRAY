@@ -1,0 +1,168 @@
+I need you to implement a full NHTSA auto-sync system so the Dashboard, Maintenance Plan, and Predictive Health all refresh whenever new NHTSA data is available.
+
+✅ GOALS
+
+Automatically fetch new NHTSA data every 12 hours (or on app load).
+
+Refresh dashboard health, recalls, safety ratings, and predictive maintenance.
+
+Invalidate stale React Query caches so the UI updates instantly.
+
+Trigger Maintenance Plan to sync with new dashboard data.
+
+Show a subtle Tesla-style animation when new recalls appear.
+
+🛠️ 1. CREATE BACKEND NHTSA SYNC JOB
+
+In the backend, create a scheduled sync job:
+
+File: server/nhtsa-sync.ts
+import { fetchNHTSADataForVIN } from "./services/nhtsa";
+import { db } from "./db";
+
+export async function syncNHTSAData() {
+  const vehicles = await db.vehicle.findMany({
+    select: { id: true, vin: true }
+  });
+
+  for (const v of vehicles) {
+    try {
+      const result = await fetchNHTSADataForVIN(v.vin);
+
+      await db.vehicle.update({
+        where: { id: v.id },
+        data: {
+          recalls: result.recalls,
+          safetyRatings: result.safetyRatings,
+          specifications: result.specs,
+          nhtsaUpdatedAt: new Date(),
+        }
+      });
+    } catch (err) {
+      console.error(`NHTSA sync failed for ${v.vin}`, err);
+    }
+  }
+}
+
+Add a cron job (every 12 hours)
+
+In server entry or scheduler:
+
+import cron from "node-cron";
+import { syncNHTSAData } from "./nhtsa-sync";
+
+cron.schedule("0 */12 * * *", async () => {
+  console.log("Running NHTSA auto-sync...");
+  await syncNHTSAData();
+});
+
+🛠️ 2. UPDATE THE VEHICLE HEALTH ENDPOINT
+
+Modify your /api/vehicle/:id/health route so that NHTSA data is always merged into the final return payload.
+
+Make sure it includes:
+
+recalls
+
+safety ratings
+
+specifications
+
+last updated timestamps
+
+risk calculations
+
+🛠️ 3. UPDATE FRONTEND / REACT QUERY (AUTO REFRESH)
+
+In your frontend hook that loads vehicle health:
+
+File: hooks/useVehicleHealth.ts
+export function useVehicleHealth(vehicleId: string) {
+  return useQuery(
+    ["vehicle-health", vehicleId],
+    () => fetch(`/api/vehicle/${vehicleId}/health`).then(r => r.json()),
+    {
+      refetchInterval: 3600000 * 6, // every 6 hours
+      refetchOnWindowFocus: true,
+      staleTime: 0,
+    }
+  );
+}
+
+
+This ensures your dashboard always has fresh recall/safety data.
+
+🛠️ 4. WHEN HEALTH UPDATES → REFRESH MAINTENANCE PLAN
+
+In MaintenancePlan.tsx:
+
+const { data: health } = useVehicleHealth(vehicleId);
+
+useEffect(() => {
+  queryClient.invalidateQueries(["maintenance-plan", vehicleId]);
+  queryClient.invalidateQueries(["predictive-maintenance", vehicleId]);
+}, [health]);
+
+
+This makes the Maintenance Plan automatically refresh when new NHTSA data hits the backend.
+
+🛠️ 5. INVALIDATE CACHE WHEN SERVER SYNC COMPLETES
+
+Expose a small backend endpoint that the cron job calls:
+
+/api/sync/nhtsa/complete
+app.post("/api/sync/nhtsa/complete", (_req, res) => {
+  global.broadcastNHTSAUpdate = true;
+  res.json({ ok: true });
+});
+
+
+Add a small server-sent event or long-poll handler that the frontend listens to:
+
+When backend sets broadcastNHTSAUpdate = true
+
+Frontend force-refreshes:
+
+queryClient.invalidateQueries(["vehicle-health"]);
+queryClient.invalidateQueries(["maintenance-plan"]);
+queryClient.invalidateQueries(["predictive-maintenance"]);
+queryClient.invalidateQueries(["recalls"]);
+
+
+This makes the website fully real-time.
+
+✨ 6. DASHBOARD UI — SHOW NEW NHTSA ALERT ANIMATION
+
+When new recalls appear, show a Tesla-style alert animation:
+
+useEffect(() => {
+  if (health?.recalls?.length && previousRecalls !== health.recalls.length) {
+    setShowNewRecallAnimation(true);
+    setTimeout(() => setShowNewRecallAnimation(false), 3000);
+  }
+}, [health.recalls.length]);
+
+
+Animate the recall badge:
+
+<div className={`transition-all duration-700 ${
+  showNewRecallAnimation ? "scale-105 shadow-red-400/40" : "scale-100"
+}`}>
+
+
+This makes the dashboard feel alive and reactive.
+
+🧩 7. ENSURE ALL RELATED QUERIES USE THE SAME HEALTH SOURCE
+
+Maintenance Plan
+Dashboard health
+Predictive system
+Vehicle Overview
+NHTSA specification displays
+
+They should ALL use this:
+
+["vehicle-health", vehicleId]
+
+
+As the root source of truth.

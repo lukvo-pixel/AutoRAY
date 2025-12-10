@@ -10,6 +10,7 @@ import { useState } from "react";
 import type { Vehicle } from "@shared/schema";
 import MaintenanceCostComparison from "@/components/maintenance-cost-comparison";
 import { useVehicleHealth } from "@/hooks/useVehicleHealth";
+import { useNHTSASync } from "@/hooks/useNHTSASync";
 
 type MaintenanceRecommendation = {
   task: string;
@@ -30,6 +31,8 @@ type VehicleRecommendations = {
 };
 
 export default function Maintenance() {
+  useNHTSASync();
+
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });

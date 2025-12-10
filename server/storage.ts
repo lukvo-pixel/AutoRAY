@@ -152,6 +152,7 @@ export interface IStorage {
 
   // Vehicle operations
   getVehicles(userId: string): Promise<Vehicle[]>;
+  getAllVehicles(): Promise<Vehicle[]>;
   getVehicleById(vehicleId: string): Promise<Vehicle | undefined>;
   getVehicle(vehicleId: string): Promise<Vehicle | undefined>;
   createVehicle(vehicle: InsertVehicle): Promise<Vehicle>;
@@ -484,6 +485,10 @@ export class DatabaseStorage implements IStorage {
   // Vehicle operations
   async getVehicles(userId: string): Promise<Vehicle[]> {
     return db.select().from(vehicles).where(eq(vehicles.userId, userId));
+  }
+
+  async getAllVehicles(): Promise<Vehicle[]> {
+    return db.select().from(vehicles);
   }
 
   async getVehicleById(vehicleId: string): Promise<Vehicle | undefined> {

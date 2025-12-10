@@ -7,6 +7,7 @@ import { WebhookHandlers } from './webhookHandlers';
 import { messageWss } from './websocket';
 import { parseSessionFromRequest } from './replitAuth';
 import { seedVehicleSpecs } from './seed-vehicle-specs';
+import { scheduleNHTSASync, runInitialNHTSASync } from './nhtsa-sync';
 
 const app = express();
 
@@ -214,6 +215,12 @@ app.use((req, res, next) => {
   } catch (error) {
     console.error("Failed to seed vehicle specs:", error);
   }
+
+  // Schedule NHTSA auto-sync (every 12 hours)
+  scheduleNHTSASync();
+  
+  // Run initial NHTSA sync on app load (delayed to allow startup)
+  runInitialNHTSASync();
 
   const server = await registerRoutes(app);
 

@@ -1418,6 +1418,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // NHTSA Sync SSE endpoint - real-time updates when NHTSA data is refreshed
+  app.get("/api/nhtsa/sync/events", isAuthenticated, async (req: any, res) => {
+    const userId = req.user?.claims?.sub || req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    res.write("event: connected\ndata: {\"status\":\"connected\"}\n\n");
+
+    const { addSSEClient } = await import("./nhtsa-sync");
+    const removeClient = addSSEClient(res, userId);
+
+    const heartbeat = setInterval(() => {
+      res.write(": heartbeat\n\n");
+    }, 30000);
+
+    req.on("close", () => {
+      clearInterval(heartbeat);
+      removeClient();
+    });
+  });
+
+  // Trigger manual NHTSA sync for all user vehicles
+  app.post("/api/nhtsa/sync/all", isAuthenticated, async (req: any, res) => {
+    const userId = req.user?.claims?.sub || req.user?.id;
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+    try {
+      const { syncNHTSADataForVehicle } = await import("./nhtsa-sync");
+      const vehicles = await storage.getVehicles(userId);
+      
+      const results = [];
+      for (const vehicle of vehicles) {
+        const result = await syncNHTSADataForVehicle(vehicle.id);
+        results.push(result);
+      }
+
+      res.json({
+        success: true,
+        syncedVehicles: results.length,
+        results,
+      });
+    } catch (error: any) {
+      console.error("Error syncing NHTSA data:", error);
+      res.status(500).json({ error: "Failed to sync NHTSA data" });
+    }
+  });
+
   // Market Valuation Endpoints
   // GET /api/valuation/:vehicleId - Get current market valuation
   app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
