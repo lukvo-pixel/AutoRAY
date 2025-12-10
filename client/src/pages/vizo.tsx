@@ -172,21 +172,30 @@ export default function Vizo() {
     refetchInterval: 5000,
   });
 
-  // Fetch user's vehicles for Vizo upload modal
+  // Fetch user's vehicles for Vizo upload modal - defer until metadata loads
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
+    enabled: shouldLoadMetadata,
   });
 
-  // Fetch user likes
+  // Defer loading likes and follows until after initial render for faster video display
+  const [shouldLoadMetadata, setShouldLoadMetadata] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setShouldLoadMetadata(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Fetch user likes - defer until initial reel displays
   const { data: likedVizoIds = [] } = useQuery<string[]>({
     queryKey: ["/api/vizos/likes"],
+    enabled: shouldLoadMetadata,
     staleTime: 30000,
   });
 
-  // Fetch following list to check if following vizo authors
+  // Fetch following list - defer until initial reel displays
   const { data: followingList = [] } = useQuery<Array<{ id: string }>>({
     queryKey: ["/api/follows/following"],
-    enabled: !!user?.id,
+    enabled: !!user?.id && shouldLoadMetadata,
     staleTime: 30000,
   });
 
