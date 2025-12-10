@@ -360,6 +360,12 @@ export interface IStorage {
   confirmPrediction(predictionId: string, maintenanceRecordId: string, actualMileage: number, actualDate: Date): Promise<MaintenancePrediction>;
   getPendingPredictions(vehicleId: string): Promise<MaintenancePrediction[]>;
   getPredictionAccuracyStats(vehicleId: string): Promise<{ total: number; accurate: number; avgMileageError: number; avgDaysError: number }>;
+
+  // Warning Light operations
+  addWarningLight(vehicleId: string, lightId: string, name: string): Promise<Vehicle | undefined>;
+  removeWarningLight(vehicleId: string, lightId: string): Promise<Vehicle | undefined>;
+  updateWarningLightStatus(vehicleId: string, lightId: string, active: boolean): Promise<Vehicle | undefined>;
+  getVehicleWarningLights(vehicleId: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -561,6 +567,93 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(vehicleSpecs.make, make), eq(vehicleSpecs.model, model), eq(vehicleSpecs.year, year)))
       .limit(1);
     return spec;
+  }
+
+  // Warning Light operations
+  async addWarningLight(vehicleId: string, lightId: string, name: string): Promise<Vehicle | undefined> {
+    const existing = await this.getVehicle(vehicleId);
+    if (!existing) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+
+    const warningLights = (existing.warningLights as any[]) || [];
+    // Check if light already exists
+    const lightExists = warningLights.some(light => light.id === lightId);
+    if (!lightExists) {
+      warningLights.push({
+        id: lightId,
+        name: name,
+        active: true,
+        detectedDate: new Date().toISOString(),
+      });
+    }
+
+    const mergedData = {
+      ...existing,
+      warningLights: warningLights,
+      updatedAt: new Date(),
+    };
+
+    const [updated] = await db
+      .update(vehicles)
+      .set(mergedData)
+      .where(eq(vehicles.id, vehicleId))
+      .returning();
+    return updated;
+  }
+
+  async removeWarningLight(vehicleId: string, lightId: string): Promise<Vehicle | undefined> {
+    const existing = await this.getVehicle(vehicleId);
+    if (!existing) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+
+    const warningLights = ((existing.warningLights as any[]) || []).filter(light => light.id !== lightId);
+
+    const mergedData = {
+      ...existing,
+      warningLights: warningLights,
+      updatedAt: new Date(),
+    };
+
+    const [updated] = await db
+      .update(vehicles)
+      .set(mergedData)
+      .where(eq(vehicles.id, vehicleId))
+      .returning();
+    return updated;
+  }
+
+  async updateWarningLightStatus(vehicleId: string, lightId: string, active: boolean): Promise<Vehicle | undefined> {
+    const existing = await this.getVehicle(vehicleId);
+    if (!existing) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+
+    const warningLights = ((existing.warningLights as any[]) || []).map(light =>
+      light.id === lightId ? { ...light, active } : light
+    );
+
+    const mergedData = {
+      ...existing,
+      warningLights: warningLights,
+      updatedAt: new Date(),
+    };
+
+    const [updated] = await db
+      .update(vehicles)
+      .set(mergedData)
+      .where(eq(vehicles.id, vehicleId))
+      .returning();
+    return updated;
+  }
+
+  async getVehicleWarningLights(vehicleId: string): Promise<any[]> {
+    const vehicle = await this.getVehicle(vehicleId);
+    if (!vehicle) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+    return (vehicle.warningLights as any[]) || [];
   }
 
   // Maintenance operations

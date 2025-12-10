@@ -7,10 +7,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink, ChevronDown, TrendingDown } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
-import type { Vehicle } from "@shared/schema";
+import type { Vehicle, WarningLight } from "@shared/schema";
 import MaintenanceCostComparison from "@/components/maintenance-cost-comparison";
 import { useVehicleHealth } from "@/hooks/useVehicleHealth";
 import { useNHTSASync } from "@/hooks/useNHTSASync";
+import { WarningLightsChipSelector } from "@/components/warning-lights-chip-selector";
 
 type MaintenanceRecommendation = {
   task: string;
@@ -364,6 +365,21 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
       </CardHeader>
       
       <CardContent className="relative z-10 pt-4 px-6 pb-6">
+        {/* Active Warning Lights */}
+        {vehicle.warningLights && (vehicle.warningLights as WarningLight[]).length > 0 && (
+          <div className="mb-6 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 backdrop-blur">
+            <div className="flex items-center gap-2 mb-3">
+              <AlertTriangle className="h-4 w-4 text-amber-400" />
+              <h4 className="text-sm font-semibold text-amber-400">Active Dashboard Warnings</h4>
+            </div>
+            <WarningLightsChipSelector 
+              value={(vehicle.warningLights as WarningLight[]) || []}
+              readOnly={true}
+              className="gap-2"
+            />
+          </div>
+        )}
+
         {/* EvoSync AI Summary - Premium Glassmorphic Design */}
         {(() => {
           const overdueCount = recommendations.recommendations.filter(r => r.priority === 'critical').length;

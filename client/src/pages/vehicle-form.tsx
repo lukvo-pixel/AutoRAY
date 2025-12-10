@@ -21,6 +21,8 @@ import { useState, useEffect } from "react";
 import { CalibrationWizard } from "@/components/calibration-wizard";
 import { FormSection, FormRow } from "@/components/form-section";
 import { WarningLightsChipSelector } from "@/components/warning-lights-chip-selector";
+import { WarningLightGrid } from "@/components/warning-light-grid";
+import type { WarningLight } from "@shared/schema";
 
 const formatVIN = (value: string): string =>
   value
@@ -65,7 +67,7 @@ export default function VehicleForm() {
       oilType: vehicle?.oilType || "",
       drivingBehavior: (vehicle?.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
       batteryHealthPercentage: vehicle?.batteryHealthPercentage || undefined,
-      warningLights: vehicle?.warningLights || "",
+      warningLights: (vehicle?.warningLights as WarningLight[]) || [],
       drivingEnvironment: (vehicle?.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
       climate: vehicle?.climate || "",
       condition: (vehicle?.condition as "Excellent" | "Good" | "Fair" | "Poor" | "Needs Repair") || undefined,
@@ -895,15 +897,36 @@ export default function VehicleForm() {
                 name="warningLights"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-white/80">Warning Lights</FormLabel>
+                    <FormLabel className="text-white/80">Dashboard Warning Lights</FormLabel>
                     <FormControl>
-                      <WarningLightsChipSelector
-                        value={field.value || ""}
-                        onChange={field.onChange}
+                      <WarningLightGrid
+                        selectedLightIds={(field.value || []).map((light: WarningLight) => light.id)}
+                        onLightToggle={(lightId: string, name: string) => {
+                          const currentLights = (field.value || []) as WarningLight[];
+                          const isSelected = currentLights.some(light => light.id === lightId);
+                          
+                          let newLights: WarningLight[];
+                          if (isSelected) {
+                            newLights = currentLights.filter(light => light.id !== lightId);
+                          } else {
+                            newLights = [
+                              ...currentLights,
+                              {
+                                id: lightId,
+                                name: name,
+                                active: true,
+                                detectedDate: new Date().toISOString(),
+                              }
+                            ];
+                          }
+                          
+                          field.onChange(newLights);
+                        }}
+                        className="min-h-[400px]"
                       />
                     </FormControl>
                     <p className="text-xs text-white/40 mt-2">
-                      Select any warning lights currently on in your vehicle
+                      Click any warning light to learn more and select it for your vehicle
                     </p>
                     <FormMessage />
                   </FormItem>

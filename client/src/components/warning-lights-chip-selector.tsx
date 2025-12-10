@@ -1,72 +1,86 @@
-import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, Battery, Gauge, Droplets, Shield, Thermometer, Settings, Zap, AlertCircle } from "lucide-react";
-
-const WARNING_LIGHT_OPTIONS = [
-  { id: "check_engine", label: "Check Engine", icon: AlertTriangle },
-  { id: "battery", label: "Battery", icon: Battery },
-  { id: "tire_pressure", label: "Tire Pressure", icon: Gauge },
-  { id: "oil", label: "Oil", icon: Droplets },
-  { id: "abs", label: "ABS", icon: Shield },
-  { id: "coolant", label: "Coolant Temp", icon: Thermometer },
-  { id: "transmission", label: "Transmission", icon: Settings },
-  { id: "airbag", label: "Airbag", icon: Zap },
-  { id: "brake", label: "Brake", icon: AlertCircle },
-];
+import { WARNING_LIGHT_DEFINITIONS, type WarningLight } from "@shared/schema";
+import * as LucideIcons from "lucide-react";
 
 interface WarningLightsChipSelectorProps {
-  value: string;
-  onChange: (value: string) => void;
+  value?: WarningLight[];
+  onChange?: (value: WarningLight[]) => void;
   className?: string;
+  readOnly?: boolean;
 }
 
-export function WarningLightsChipSelector({ value, onChange, className }: WarningLightsChipSelectorProps) {
-  const [selectedChips, setSelectedChips] = useState<string[]>([]);
+export function WarningLightsChipSelector({ 
+  value = [], 
+  onChange, 
+  className,
+  readOnly = false
+}: WarningLightsChipSelectorProps) {
+  const getLucideIcon = (iconName: string): React.ComponentType<any> | null => {
+    const icons: Record<string, React.ComponentType<any>> = {
+      AlertTriangle: LucideIcons.AlertTriangle,
+      Battery: LucideIcons.Battery,
+      AlertCircle: LucideIcons.AlertCircle,
+      Droplets: LucideIcons.Droplets,
+      Thermometer: LucideIcons.Thermometer,
+      Gauge: LucideIcons.Gauge,
+      Shield: LucideIcons.Shield,
+      Zap: LucideIcons.Zap,
+      Wrench: LucideIcons.Wrench,
+      Leaf: LucideIcons.Leaf,
+    };
+    return icons[iconName] || null;
+  };
 
-  useEffect(() => {
-    if (value) {
-      const chips = value.split(",").map(s => s.trim().toLowerCase().replace(/\s+/g, "_")).filter(Boolean);
-      setSelectedChips(chips);
-    } else {
-      setSelectedChips([]);
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case "critical":
+        return "bg-red-500/20 border-red-400/50 text-red-300";
+      case "warning":
+        return "bg-yellow-500/20 border-yellow-400/50 text-yellow-300";
+      case "info":
+        return "bg-green-500/20 border-green-400/50 text-green-300";
+      default:
+        return "bg-white/5 border-white/10 text-white/60";
     }
-  }, [value]);
+  };
 
-  const toggleChip = (chipId: string) => {
-    const newSelected = selectedChips.includes(chipId)
-      ? selectedChips.filter(id => id !== chipId)
-      : [...selectedChips, chipId];
+  const toggleLight = (light: WarningLight) => {
+    if (readOnly || !onChange) return;
     
-    setSelectedChips(newSelected);
+    const newValue = value.some(l => l.id === light.id)
+      ? value.filter(l => l.id !== light.id)
+      : [...value, light];
     
-    const labelString = newSelected
-      .map(id => WARNING_LIGHT_OPTIONS.find(opt => opt.id === id)?.label || id)
-      .join(", ");
-    onChange(labelString);
+    onChange(newValue);
   };
 
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
-      {WARNING_LIGHT_OPTIONS.map((option) => {
-        const Icon = option.icon;
-        const isSelected = selectedChips.includes(option.id);
+      {value.map((light) => {
+        const definition = WARNING_LIGHT_DEFINITIONS.find(d => d.id === light.id);
+        if (!definition) return null;
+        
+        const Icon = getLucideIcon(definition.icon);
         
         return (
           <button
-            key={option.id}
+            key={light.id}
             type="button"
-            onClick={() => toggleChip(option.id)}
+            onClick={() => toggleLight(light)}
+            disabled={readOnly}
             className={cn(
               "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200",
               "border focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:ring-offset-1 focus:ring-offset-transparent",
-              isSelected
-                ? "bg-cyan-500/20 border-cyan-400/50 text-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.3)]"
-                : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:border-white/20 hover:text-white/80"
+              getCategoryColor(definition.category),
+              readOnly && "cursor-not-allowed opacity-75"
             )}
-            data-testid={`chip-warning-light-${option.id}`}
+            data-testid={`chip-warning-light-${light.id}`}
           >
-            <Icon className="h-3.5 w-3.5" />
-            {option.label}
+            {Icon && <Icon className="h-3.5 w-3.5" />}
+            {definition.name}
+            {!readOnly && (
+              <span className="ml-1 opacity-60 hover:opacity-100">×</span>
+            )}
           </button>
         );
       })}

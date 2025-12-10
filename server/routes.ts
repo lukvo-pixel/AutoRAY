@@ -1531,6 +1531,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Warning Light endpoints
+  app.get("/api/warning-lights/definitions", isAuthenticated, async (req: any, res) => {
+    try {
+      const { WARNING_LIGHT_DEFINITIONS } = await import("@shared/schema");
+      res.json(WARNING_LIGHT_DEFINITIONS);
+    } catch (error: any) {
+      console.error("Error fetching warning light definitions:", error);
+      res.status(500).json({ message: "Failed to fetch warning light definitions" });
+    }
+  });
+
+  app.post("/api/vehicles/:vehicleId/warning-lights", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const { lightId, name } = req.body;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!lightId || !name) {
+        return res.status(400).json({ error: "lightId and name are required" });
+      }
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+
+      const updatedVehicle = await storage.addWarningLight(vehicleId, lightId, name);
+      res.json(updatedVehicle);
+    } catch (error: any) {
+      console.error("Error adding warning light:", error);
+      res.status(500).json({ message: "Failed to add warning light" });
+    }
+  });
+
+  app.delete("/api/vehicles/:vehicleId/warning-lights/:lightId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId, lightId } = req.params;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+
+      const updatedVehicle = await storage.removeWarningLight(vehicleId, lightId);
+      res.json(updatedVehicle);
+    } catch (error: any) {
+      console.error("Error removing warning light:", error);
+      res.status(500).json({ message: "Failed to remove warning light" });
+    }
+  });
+
+  app.patch("/api/vehicles/:vehicleId/warning-lights/:lightId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId, lightId } = req.params;
+      const { active } = req.body;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (typeof active !== 'boolean') {
+        return res.status(400).json({ error: "active must be a boolean" });
+      }
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+
+      const updatedVehicle = await storage.updateWarningLightStatus(vehicleId, lightId, active);
+      res.json(updatedVehicle);
+    } catch (error: any) {
+      console.error("Error updating warning light:", error);
+      res.status(500).json({ message: "Failed to update warning light" });
+    }
+  });
+
   // VIN Decode endpoint - proxies NHTSA API to avoid CORS issues
   app.get("/api/nhtsa/decode-vin/:vin", isAuthenticated, async (req: any, res) => {
     try {

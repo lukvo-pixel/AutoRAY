@@ -7,7 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { CollapsibleGlassCard } from "@/components/collapsible-glass-card";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info, AlertTriangle as AlertIcon } from "lucide-react";
+import { WarningLightsChipSelector } from "@/components/warning-lights-chip-selector";
+import type { WarningLight } from "@shared/schema";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -1836,6 +1838,35 @@ export default function Dashboard() {
             insights={vehicleInsights} 
             isLoading={vehicleInsightsLoading} 
           />
+        </CollapsibleGlassCard>
+      )}
+
+      {/* Active Warning Lights Display */}
+      {activeVehicle && (activeVehicle.warningLights as WarningLight[])?.length > 0 && (
+        <CollapsibleGlassCard 
+          title="Active Dashboard Warnings" 
+          icon={<AlertIcon className="h-5 w-5 text-red-400" />}
+          defaultOpen={true}
+          testId="card-active-warnings"
+        >
+          <div className="space-y-4">
+            <WarningLightsChipSelector 
+              value={(activeVehicle.warningLights as WarningLight[]) || []}
+              readOnly={true}
+            />
+            <Button 
+              asChild 
+              variant="outline" 
+              size="sm"
+              className="w-full border-primary/20"
+              data-testid="button-manage-warnings"
+            >
+              <Link href={`/vehicles/${activeVehicle.id}/edit`}>
+                <Wrench className="h-4 w-4 mr-2" />
+                Manage Warning Lights
+              </Link>
+            </Button>
+          </div>
         </CollapsibleGlassCard>
       )}
 

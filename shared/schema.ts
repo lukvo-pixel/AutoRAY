@@ -15,6 +15,219 @@ import {
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// =====================================================
+// WARNING LIGHT TYPES AND DEFINITIONS
+// =====================================================
+
+export type WarningLight = {
+  id: string;
+  name: string;
+  active: boolean;
+  detectedDate?: Date | string;
+};
+
+export type WarningLightDefinition = {
+  id: string;
+  name: string;
+  category: "critical" | "warning" | "info";
+  icon: string;
+  meaning: string;
+  commonCauses: string[];
+  severity: 1 | 2 | 3 | 4 | 5;
+  recommendedAction: string;
+  affectsSystem: string;
+};
+
+export const WARNING_LIGHT_DEFINITIONS: WarningLightDefinition[] = [
+  {
+    id: "check_engine",
+    name: "Check Engine",
+    category: "critical",
+    icon: "AlertTriangle",
+    meaning: "Engine control system detected a malfunction that could affect emissions or performance",
+    commonCauses: ["Faulty oxygen sensor", "Loose or missing gas cap", "Catalytic converter issues", "Bad spark plugs", "Engine knock detected"],
+    severity: 4,
+    recommendedAction: "Have the engine scanned with a diagnostic tool to determine the exact issue. Do not ignore as it may affect fuel efficiency and emissions.",
+    affectsSystem: "Engine Control System"
+  },
+  {
+    id: "battery_charging",
+    name: "Battery/Charging",
+    category: "critical",
+    icon: "Battery",
+    meaning: "Charging system is not maintaining proper battery voltage",
+    commonCauses: ["Failed alternator", "Worn serpentine belt", "Bad battery terminals", "Faulty voltage regulator", "Corroded battery connections"],
+    severity: 5,
+    recommendedAction: "Stop driving immediately and have the charging system tested. Risk of complete electrical failure.",
+    affectsSystem: "Electrical System"
+  },
+  {
+    id: "brake_system",
+    name: "Brake System",
+    category: "critical",
+    icon: "AlertCircle",
+    meaning: "Brake system pressure or performance is compromised",
+    commonCauses: ["Low brake fluid", "Worn brake pads", "Air in brake lines", "Failed brake master cylinder", "Brake line leak"],
+    severity: 5,
+    recommendedAction: "Stop immediately and have brakes inspected. Do not drive until brakes are verified safe.",
+    affectsSystem: "Braking System"
+  },
+  {
+    id: "oil_pressure",
+    name: "Oil Pressure",
+    category: "critical",
+    icon: "Droplets",
+    meaning: "Engine oil pressure has dropped below safe operating levels",
+    commonCauses: ["Low oil level", "Oil pump failure", "Worn bearings", "Clogged oil filter", "Faulty pressure sensor"],
+    severity: 5,
+    recommendedAction: "Pull over safely immediately. Check oil level and add if low. Have engine pressure tested if light persists.",
+    affectsSystem: "Lubrication System"
+  },
+  {
+    id: "coolant_temperature",
+    name: "Coolant Temperature",
+    category: "critical",
+    icon: "Thermometer",
+    meaning: "Engine coolant temperature is above safe operating range",
+    commonCauses: ["Low coolant level", "Thermostat failure", "Water pump failure", "Cooling fan malfunction", "Radiator blockage"],
+    severity: 5,
+    recommendedAction: "Pull over safely and turn off the engine immediately. Allow to cool before checking coolant level.",
+    affectsSystem: "Cooling System"
+  },
+  {
+    id: "tire_pressure",
+    name: "Tire Pressure (TPMS)",
+    category: "warning",
+    icon: "Gauge",
+    meaning: "One or more tires have incorrect pressure",
+    commonCauses: ["Under-inflated tires", "Punctured tire", "Temperature change", "Faulty sensor", "Tire leak"],
+    severity: 3,
+    recommendedAction: "Check all tires when safe to do so. Inflate to recommended pressure found on door jamb. Have punctures repaired if needed.",
+    affectsSystem: "Tire System"
+  },
+  {
+    id: "abs",
+    name: "ABS (Anti-lock Braking)",
+    category: "warning",
+    icon: "Shield",
+    meaning: "Anti-lock braking system is malfunctioning",
+    commonCauses: ["ABS sensor failure", "Brake line air", "Faulty ABS module", "Low brake fluid", "Wiring issues"],
+    severity: 3,
+    recommendedAction: "Have ABS system scanned. Vehicle can still brake normally but without anti-lock protection. Safe to drive to service center.",
+    affectsSystem: "Braking System"
+  },
+  {
+    id: "traction_control",
+    name: "Traction Control",
+    category: "warning",
+    icon: "Zap",
+    meaning: "Traction control system is not functioning properly",
+    commonCauses: ["Wheel speed sensor failure", "TCS module issue", "ABS system problem", "Brake fluid low", "Electrical fault"],
+    severity: 3,
+    recommendedAction: "Have the system diagnosed. Vehicle remains safe to drive but may lose traction control assistance.",
+    affectsSystem: "Traction and Stability Control"
+  },
+  {
+    id: "airbag",
+    name: "Airbag (SRS)",
+    category: "critical",
+    icon: "AlertTriangle",
+    meaning: "Supplemental Restraint System airbags are not operational",
+    commonCauses: ["Impact sensor failure", "Airbag module malfunction", "Wiring damage", "Battery disconnect", "Deployment history"],
+    severity: 4,
+    recommendedAction: "Have the SRS system scanned immediately. Airbags may not deploy in a collision. Do not drive extensively.",
+    affectsSystem: "Safety System"
+  },
+  {
+    id: "service_soon",
+    name: "Service Engine Soon",
+    category: "warning",
+    icon: "Wrench",
+    meaning: "Vehicle is due for scheduled maintenance or minor emission issue detected",
+    commonCauses: ["Routine maintenance due", "Minor sensor issue", "Upcoming oil change", "Transmission service", "Minor emission component"],
+    severity: 2,
+    recommendedAction: "Schedule a service appointment. This is typically less urgent than Check Engine but should be addressed within 100-200 miles.",
+    affectsSystem: "Engine Management"
+  },
+  {
+    id: "transmission_temperature",
+    name: "Transmission Temperature",
+    category: "warning",
+    icon: "Thermometer",
+    meaning: "Transmission fluid temperature is above normal operating range",
+    commonCauses: ["Low transmission fluid", "Transmission overuse (towing)", "Cooling system failure", "Torque converter issue", "Blocked transmission cooler"],
+    severity: 4,
+    recommendedAction: "Reduce load if towing or carrying heavy cargo. Check transmission fluid level. Have transmission cooler checked.",
+    affectsSystem: "Transmission System"
+  },
+  {
+    id: "eco_mode",
+    name: "ECO Mode",
+    category: "info",
+    icon: "Leaf",
+    meaning: "Eco/fuel-saving mode is activated",
+    commonCauses: ["Driver activated feature", "System automatic activation", "Fuel economy mode selected"],
+    severity: 1,
+    recommendedAction: "This is an informational light. Eco mode reduces performance to improve fuel economy. Deactivate if more power is needed.",
+    affectsSystem: "Fuel Economy System"
+  },
+  {
+    id: "cruise_control",
+    name: "Cruise Control",
+    category: "info",
+    icon: "Zap",
+    meaning: "Cruise control system is not available",
+    commonCauses: ["System deactivated", "Brake applied", "Insufficient speed", "System malfunction"],
+    severity: 2,
+    recommendedAction: "Check that brake is not applied and speed is above minimum threshold. Have system scanned if light persists.",
+    affectsSystem: "Cruise Control System"
+  },
+  {
+    id: "power_steering",
+    name: "Power Steering",
+    category: "warning",
+    icon: "Zap",
+    meaning: "Power steering assist has failed or is degraded",
+    commonCauses: ["Low power steering fluid", "Pump failure", "Belt failure", "Electrical fault", "Steering sensor issue"],
+    severity: 3,
+    recommendedAction: "Check power steering fluid level. You can still steer but it will require more effort. Have pump checked if fluid is low.",
+    affectsSystem: "Steering System"
+  },
+  {
+    id: "fuel_level",
+    name: "Fuel Level (Low)",
+    category: "warning",
+    icon: "AlertCircle",
+    meaning: "Fuel tank level is critically low",
+    commonCauses: ["Low fuel level", "Faulty fuel gauge sender", "Fuel leak"],
+    severity: 2,
+    recommendedAction: "Refuel as soon as possible. Running out of fuel can damage fuel pump. If light appears after refueling, have gauge sender checked.",
+    affectsSystem: "Fuel System"
+  },
+  {
+    id: "engine_temperature",
+    name: "Engine Temperature",
+    category: "critical",
+    icon: "Thermometer",
+    meaning: "Engine temperature is critical",
+    commonCauses: ["Overheating", "Cooling system failure", "Broken thermostat", "Fans not running"],
+    severity: 5,
+    recommendedAction: "Stop immediately and let engine cool. Do not continue driving. Check coolant level and cooling system.",
+    affectsSystem: "Cooling System"
+  },
+  {
+    id: "stability_control",
+    name: "Stability Control",
+    category: "warning",
+    icon: "AlertTriangle",
+    meaning: "Electronic stability control system is not functioning",
+    commonCauses: ["Wheel speed sensor fault", "Stability control module issue", "ABS system problem", "Electrical fault"],
+    severity: 3,
+    recommendedAction: "Have the stability control system scanned. Exercise caution in slippery conditions. Safe to drive to service center.",
+    affectsSystem: "Stability Control System"
+  },
+];
+
 // Session storage table (required for Replit Auth)
 export const sessions = pgTable(
   "sessions",
@@ -97,7 +310,7 @@ export const vehicles = pgTable("vehicles", {
   oilType: varchar("oil_type", { length: 30 }), // Now required for non-EV vehicles
   drivingBehavior: varchar("driving_behavior", { length: 30 }), // Now required
   batteryHealthPercentage: integer("battery_health_percentage"), // For EV only
-  warningLights: text("warning_lights"), // Optional: indicator lights status (e.g., "check engine, battery warning")
+  warningLights: jsonb("warning_lights").$type<WarningLight[]>().default([]), // Array of active warning lights
   drivingEnvironment: varchar("driving_environment", { length: 50 }), // Optional: 'city', 'mixed', or 'highway' - maps to 80/20, 50/50, 20/80 ratios
   climate: varchar("climate", { length: 100 }), // Optional: climate/weather conditions (e.g., "hot/humid", "cold/snowy")
   condition: varchar("condition", { length: 20 }), // Required: vehicle condition rating (Excellent, Good, Fair, Poor, Needs Repair)
@@ -147,7 +360,12 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   drivingBehavior: z.enum(["normal", "light", "aggressive"], { errorMap: () => ({ message: "Driving Behavior is required for EvoSync" }) }),
   batteryHealthPercentage: z.number().int().min(0).max(100).optional(), // For EV only
   // Optional fields for improved AI accuracy
-  warningLights: z.string().max(500).optional(),
+  warningLights: z.array(z.object({
+    id: z.string(),
+    name: z.string(),
+    active: z.boolean(),
+    detectedDate: z.date().or(z.string()).optional(),
+  })).optional().default([]),
   drivingEnvironment: z.enum(["city", "mixed", "highway"]).optional(),
   climate: z.string().max(100).optional(),
   condition: z.enum(["Excellent", "Good", "Fair", "Poor", "Needs Repair"], { errorMap: () => ({ message: "Vehicle Condition is required" }) }),
