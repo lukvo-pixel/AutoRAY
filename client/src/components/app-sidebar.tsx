@@ -412,19 +412,16 @@ export function AppSidebar() {
                       >
                         <item.icon className="flex-shrink-0" />
                         {isMessagesItem ? (
-                          <div className="relative flex items-center gap-2">
-                            <span>{t(item.translationKey)}</span>
-                            {hasUnread ? (
-                              <span
-                                className="absolute -top-1 left-[36px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_10px_4px_rgba(0,255,255,0.9)] animate-pulse-glow z-50"
-                                data-testid="indicator-unread-messages"
-                              />
-                            ) : (
-                              <span
-                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/10 backdrop-blur-md z-50"
-                                data-testid="indicator-read-messages"
-                              />
-                            )}
+                          <div className="relative flex items-center">
+                            <span className="ml-2">{t(item.translationKey)}</span>
+                            <span
+                              className={`absolute -top-2 left-[36px] h-2 w-2 rounded-full transition-all duration-300 ${
+                                hasUnread 
+                                  ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,200,255,0.9)] animate-pulse" 
+                                  : "bg-[#3a3a3a]/60 shadow-none"
+                              }`}
+                              data-testid="indicator-messages-dot"
+                            />
                           </div>
                         ) : (
                           <span>{t(item.translationKey)}</span>
