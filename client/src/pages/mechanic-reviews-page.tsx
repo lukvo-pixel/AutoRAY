@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Share2, Loader2, AlertCircle } from "lucide-react";
+import { Star, Share2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SocialShare } from "@/components/social-share";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,10 +10,14 @@ import { useMechanicContext } from "@/contexts/mechanic-context";
 import type { MechanicReview } from "@shared/schema";
 
 export default function MechanicReviewsPage() {
-  const { mechanicId } = useMechanicContext();
+  const { user } = useAuth();
+  const { mechanicState } = useMechanicContext();
+
+  // Get current mechanic's ID
+  const mechanicId = mechanicState?.id || user?.mechanicListingId;
 
   // Fetch reviews for this mechanic
-  const { data: reviewsData = { reviews: [] }, isLoading, isError } = useQuery<{ reviews: MechanicReview[] }>({
+  const { data: reviewsData = { reviews: [] }, isLoading } = useQuery<{ reviews: MechanicReview[] }>({
     queryKey: ["/api/mechanics", mechanicId, "reviews"],
     queryFn: async () => {
       if (!mechanicId) return { reviews: [] };
@@ -21,7 +25,6 @@ export default function MechanicReviewsPage() {
       return response.json();
     },
     enabled: !!mechanicId,
-    retry: 1,
   });
 
   const reviews = reviewsData.reviews || [];
@@ -48,20 +51,10 @@ export default function MechanicReviewsPage() {
 
         <p className="text-white/50">View and manage customer reviews</p>
 
-        {isLoading && !mechanicId ? (
+        {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-cyan-300" />
           </div>
-        ) : isError ? (
-          <Card className="p-8 bg-white/3 backdrop-blur-xl border border-white/10 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
-            <div className="flex flex-col items-center justify-center py-12 space-y-4">
-              <AlertCircle className="h-12 w-12 text-red-400" />
-              <div className="text-center space-y-2">
-                <h3 className="text-lg font-semibold text-white/70">Error loading reviews</h3>
-                <p className="text-white/50 max-w-sm">We couldn't load your reviews. Please try again.</p>
-              </div>
-            </div>
-          </Card>
         ) : reviews.length === 0 ? (
           // Empty State
           <Card className="p-8 bg-white/3 backdrop-blur-xl border border-white/10 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
@@ -124,11 +117,11 @@ export default function MechanicReviewsPage() {
                     <div className="flex-1">
                       <p className="font-semibold text-white/90">{review.userId}</p>
                       <p className="text-xs text-white/40">
-                        {review.createdAt ? new Date(review.createdAt).toLocaleDateString("en-US", {
+                        {new Date(review.createdAt).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "long",
                           day: "numeric",
-                        }) : "Unknown date"}
+                        })}
                       </p>
                     </div>
                     <div className="flex gap-1">

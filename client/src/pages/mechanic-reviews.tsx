@@ -7,9 +7,12 @@ import { useMechanicContext } from "@/contexts/mechanic-context";
 import type { MechanicReview } from "@shared/schema";
 
 export default function MechanicReviews() {
-  const { mechanicId } = useMechanicContext();
+  const { user } = useAuth();
+  const { mechanicState } = useMechanicContext();
 
-  const { data: reviewsData = { reviews: [] }, isLoading, isError } = useQuery<{ reviews: MechanicReview[] }>({
+  const mechanicId = mechanicState?.id || user?.mechanicListingId;
+
+  const { data: reviewsData = { reviews: [] }, isLoading } = useQuery<{ reviews: MechanicReview[] }>({
     queryKey: ["/api/mechanics", mechanicId, "reviews"],
     queryFn: async () => {
       if (!mechanicId) return { reviews: [] };
@@ -17,23 +20,14 @@ export default function MechanicReviews() {
       return response.json();
     },
     enabled: !!mechanicId,
-    retry: 1,
   });
 
   const reviews = reviewsData.reviews || [];
 
-  if (isLoading && !mechanicId) {
+  if (isLoading) {
     return (
       <div className="p-8 flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-cyan-300" />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="p-8">
-        <p className="text-red-400 text-sm">Error loading reviews. Please refresh.</p>
       </div>
     );
   }
@@ -65,7 +59,7 @@ export default function MechanicReviews() {
                 <div>
                   <p className="font-semibold text-white/80">{review.userId}</p>
                   <p className="text-xs text-white/40">
-                    {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : "Unknown date"}
+                    {new Date(review.createdAt).toLocaleDateString()}
                   </p>
                 </div>
                 <div className="flex gap-1">
