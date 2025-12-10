@@ -1,0 +1,98 @@
+FIX NOTIFICATION SIDEBAR UI (FULL BLUE-GLASS PANEL + GLOWING CARDS)
+
+Update the ENTIRE notification sidebar so it matches a blue glass aesthetic instead of a dark panel.
+
+1️⃣ Update the PANEL (the whole sidebar)
+
+Replace the dark opaque background with a glossy blue glass style:
+
+<div
+  className="
+    h-full w-[350px]
+    bg-[rgba(30,60,100,0.35)]
+    backdrop-blur-2xl
+    border-l border-[rgba(150,200,255,0.25)]
+    shadow-[0_0_40px_rgba(0,130,255,0.35)]
+    overflow-y-auto
+    transition-all
+  "
+>
+
+
+Requirements:
+
+NO dark backgrounds (bg-black, bg-gray-900) should remain.
+
+Sidebar should look blue, glassy, glossy, similar to futuristic UI.
+
+2️⃣ Update INDIVIDUAL NOTIFICATION CARDS
+
+Replace current card styling with this new blue-glow card style:
+
+className={`
+  p-4 rounded-xl mb-3
+  bg-[rgba(20,40,70,0.45)]
+  backdrop-blur-xl
+  border border-[rgba(120,180,255,0.35)]
+  shadow-[0_0_22px_6px_rgba(0,140,255,0.55)]
+  hover:shadow-[0_0_28px_10px_rgba(0,180,255,0.85)]
+  transition-all duration-300
+  text-gray-200
+`}
+
+
+✔ This creates a soft blue background
+✔ Slight transparency
+✔ Neon glow aura
+✔ Hover brightens the glow
+
+3️⃣ Make the notification list background slightly glassy
+
+Add:
+
+className="px-4 pt-4 space-y-4 overflow-visible"
+
+4️⃣ Ensure NOTHING in the sidebar uses black/dark colors
+
+Search and remove:
+
+bg-black
+
+bg-[#0a0a0a]
+
+bg-gray-900
+
+bg-neutral-900
+
+Replace all with glass variations:
+
+bg-[rgba(20,40,70,0.45)]
+backdrop-blur-xl
+
+5️⃣ Fix text to always stay readable
+
+All text inside notification items should be either:
+
+text-gray-100
+text-gray-200
+
+6️⃣ Ensure the glow is not cut off
+
+Add:
+
+overflow-visible
+
+
+to the container that wraps notification cards.
+
+7️⃣ Apply the same theme to message notifications and friend-request notifications.
+
+Everything should match the blue glass glow theme.
+
+✅ AFTER THIS FIX, THE SIDEBAR WILL LOOK LIKE:
+
+✔ Fully blue-glass background (not dark)
+✔ Smooth frosted look
+✔ Neon blue glowing notification cards
+✔ Soft blur underlay
+✔ Much more premium & futuristic

@@ -124,18 +124,18 @@ function NotificationPanel({
         data-testid="notification-panel-backdrop"
       />
 
-      {/* Slide-in Panel - Premium Glass Design */}
+      {/* Slide-in Panel - Blue Glass Design */}
       <div
         ref={panelRef}
         className="fixed top-0 right-0 h-screen z-50 flex flex-col overflow-hidden"
         style={{
           width: "400px",
           animation: "slideInFromRight 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
-          background: "rgba(15, 15, 20, 0.55)",
+          background: "rgba(30, 60, 100, 0.35)",
           backdropFilter: "blur(20px)",
           WebkitBackdropFilter: "blur(20px)",
-          borderLeft: "1px solid rgba(255, 255, 255, 0.06)",
-          boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.05), -20px 25px 50px rgba(0, 0, 0, 0.4)",
+          borderLeft: "1px solid rgba(150, 200, 255, 0.25)",
+          boxShadow: "inset 0 1px 0 rgba(150, 200, 255, 0.1), -20px 25px 50px rgba(0, 50, 120, 0.3), 0 0 40px rgba(0, 130, 255, 0.35)",
         }}
         data-testid="notification-panel"
         onTouchStart={(e) => {
@@ -156,13 +156,13 @@ function NotificationPanel({
           <div
             className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0"
             style={{
-              borderColor: "rgba(255, 255, 255, 0.06)",
-              background: "rgba(255, 255, 255, 0.02)",
+              borderColor: "rgba(150, 200, 255, 0.15)",
+              background: "rgba(30, 60, 100, 0.25)",
             }}
           >
             <div>
-              <h3 className="text-lg font-semibold text-white" style={{ opacity: 0.85 }}>Notifications</h3>
-              <p className="text-xs mt-1" style={{ color: "rgba(255, 255, 255, 0.35)" }}>
+              <h3 className="text-lg font-semibold text-blue-100">Notifications</h3>
+              <p className="text-xs mt-1 text-blue-300/60">
                 {notifications.length === 0
                   ? "No new notifications"
                   : `${notifications.length} notification${notifications.length === 1 ? "" : "s"}`}
@@ -172,16 +172,16 @@ function NotificationPanel({
               onClick={onClose}
               className="p-1.5 rounded-lg transition-all duration-200"
               style={{
-                color: "rgba(255, 255, 255, 0.5)",
-                background: "rgba(255, 255, 255, 0.03)",
+                color: "rgba(150, 200, 255, 0.6)",
+                background: "rgba(100, 150, 220, 0.1)",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
-                e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
+                e.currentTarget.style.background = "rgba(100, 150, 220, 0.2)";
+                e.currentTarget.style.color = "rgba(150, 200, 255, 0.9)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(255, 255, 255, 0.03)";
-                e.currentTarget.style.color = "rgba(255, 255, 255, 0.5)";
+                e.currentTarget.style.background = "rgba(100, 150, 220, 0.1)";
+                e.currentTarget.style.color = "rgba(150, 200, 255, 0.6)";
               }}
               data-testid="button-close-notification-panel"
             >
@@ -195,14 +195,14 @@ function NotificationPanel({
             <div
               className="absolute top-0 left-0 right-0 h-8 pointer-events-none z-10"
               style={{
-                background: "linear-gradient(to bottom, rgba(15, 15, 20, 0.8), transparent)",
+                background: "linear-gradient(to bottom, rgba(30, 60, 100, 0.6), transparent)",
               }}
             />
 
             {notifications.length === 0 ? (
               <div className="px-6 py-16 text-center flex flex-col items-center justify-center h-full">
-                <Bell className="h-10 w-10 mb-4" style={{ color: "rgba(255, 255, 255, 0.25)" }} />
-                <p style={{ color: "rgba(255, 255, 255, 0.5)", fontSize: "14px" }}>No new notifications</p>
+                <Bell className="h-10 w-10 mb-4" style={{ color: "rgba(150, 200, 255, 0.35)" }} />
+                <p style={{ color: "rgba(150, 200, 255, 0.55)", fontSize: "14px" }}>No new notifications</p>
               </div>
             ) : (
               <div className="space-y-4 px-4 pt-4 overflow-visible">
@@ -220,30 +220,24 @@ function NotificationPanel({
                     data-testid={`notification-item-${notification.id}`}
                   >
                     <div 
-                      className="rounded-xl p-4 transition-all duration-300 backdrop-blur-lg border flex items-start gap-3 bg-white/10 border-white/25 shadow-[0_0_18px_4px_rgba(0,200,255,0.45)] hover:shadow-[0_0_25px_8px_rgba(0,225,255,0.75)]"
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.shadow = "0_0_25px_8px_rgba(0,225,255,0.75)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.shadow = "0_0_18px_4px_rgba(0,200,255,0.45)";
-                      }}
+                      className="p-4 rounded-xl transition-all duration-300 backdrop-blur-xl border flex items-start gap-3 bg-[rgba(20,40,70,0.45)] border-[rgba(120,180,255,0.35)] shadow-[0_0_22px_6px_rgba(0,140,255,0.55)] hover:shadow-[0_0_28px_10px_rgba(0,180,255,0.85)]"
                     >
                       <div className="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-medium text-gray-200">
+                          <p className="text-sm font-medium text-blue-100">
                             {notification.title}
                           </p>
-                          <span className="text-xs whitespace-nowrap ml-2 text-gray-400">
+                          <span className="text-xs whitespace-nowrap ml-2 text-blue-300/60">
                             {formatDistanceToNow(notification.timestamp, { addSuffix: true })}
                           </span>
                         </div>
-                        <p className="text-xs mt-2 line-clamp-2 text-gray-300">
+                        <p className="text-xs mt-2 line-clamp-2 text-blue-100/80">
                           {notification.message}
                         </p>
                         {notification.actionLabel && (
                           <div className="mt-2">
-                            <span className="text-xs font-medium text-gray-300">
+                            <span className="text-xs font-medium text-blue-100/80">
                               {notification.actionLabel} →
                             </span>
                           </div>
@@ -260,7 +254,7 @@ function NotificationPanel({
             <div
               className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none z-10"
               style={{
-                background: "linear-gradient(to top, rgba(15, 15, 20, 0.8), transparent)",
+                background: "linear-gradient(to top, rgba(30, 60, 100, 0.6), transparent)",
               }}
             />
           </div>
@@ -270,28 +264,28 @@ function NotificationPanel({
             <div
               className="px-4 py-3 border-t flex-shrink-0"
               style={{
-                borderColor: "rgba(255, 255, 255, 0.06)",
-                background: "rgba(255, 255, 255, 0.02)",
+                borderColor: "rgba(150, 200, 255, 0.15)",
+                background: "rgba(30, 60, 100, 0.25)",
               }}
             >
               <button
                 className="w-full text-xs h-8 rounded-lg font-medium transition-all duration-200"
                 style={{
-                  color: "rgba(255, 255, 255, 0.7)",
-                  background: "rgba(255, 255, 255, 0.04)",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  color: "rgba(150, 200, 255, 0.7)",
+                  background: "rgba(100, 150, 220, 0.1)",
+                  border: "1px solid rgba(120, 180, 255, 0.25)",
                 }}
                 onClick={() => {
                   // Clear notifications logic would go here
                   onClose();
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "rgba(255, 255, 255, 0.08)";
-                  e.currentTarget.style.color = "rgba(255, 255, 255, 0.85)";
+                  e.currentTarget.style.background = "rgba(100, 150, 220, 0.2)";
+                  e.currentTarget.style.color = "rgba(150, 200, 255, 0.9)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "rgba(255, 255, 255, 0.04)";
-                  e.currentTarget.style.color = "rgba(255, 255, 255, 0.7)";
+                  e.currentTarget.style.background = "rgba(100, 150, 220, 0.1)";
+                  e.currentTarget.style.color = "rgba(150, 200, 255, 0.7)";
                 }}
                 data-testid="button-clear-notifications"
               >
