@@ -17,6 +17,7 @@ Key architectural decisions include:
 - **Channel Isolation**: Messaging system explicitly separates Vizo (social/AI) and Mechanic (booking/direct) conversations using a `channel` field, preventing cross-contamination.
 - **AI Context Management**: EvoSync AI chat leverages full conversation history for improved context.
 - **Robust Cache Invalidation**: Comprehensive React Query cache invalidation ensures real-time UI updates for bookings and messages across dashboards.
+- **Dashboard-Maintenance Sync**: Shared `useVehicleHealth` hook provides system health, predictions, and proactive insights data. SSE events from `usePredictionSSE` invalidate maintenance queries (`/api/maintenance/*`) alongside health queries, ensuring real-time synchronization between Dashboard and Maintenance Plan without redundant refetch storms.
 - **Service Catalog**: A comprehensive database of 60+ automotive services across 11 categories, including market-accurate pricing.
 
 ### External Dependencies
