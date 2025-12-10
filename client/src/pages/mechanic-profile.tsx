@@ -108,8 +108,8 @@ export default function MechanicProfile() {
       setShowReviewModal(false);
       setReviewText("");
       setReviewRating(5);
-      refetchReviews();
-      refetchMechanic();
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics", params?.id, "reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics", params?.id] });
     },
     onError: (error: any) => {
       toast({
