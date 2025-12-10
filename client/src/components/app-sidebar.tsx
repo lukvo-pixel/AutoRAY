@@ -410,14 +410,6 @@ export function AppSidebar() {
                       >
                         <item.icon className="flex-shrink-0" />
                         <span>{t(item.translationKey)}</span>
-                        {item.url === "/chat" && totalUnread > 0 && (
-                          <Badge 
-                            className="ml-auto h-5 w-5 flex items-center justify-center rounded-full text-xs bg-cyan-500 text-white font-bold shadow-lg shadow-cyan-500/40"
-                            data-testid="badge-unread-messages"
-                          >
-                            {totalUnread > 9 ? "9+" : totalUnread}
-                          </Badge>
-                        )}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
