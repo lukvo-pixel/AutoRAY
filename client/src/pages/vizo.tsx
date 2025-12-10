@@ -1753,18 +1753,6 @@ export default function Vizo() {
                               // Safari iOS compatibility - set playsinline attribute
                               el.setAttribute('playsinline', 'true');
                               el.setAttribute('webkit-playsinline', 'true');
-                              console.log('[Vizo] Video element registered:', vizo.id, 'index:', index);
-                              
-                              // CRITICAL: Trigger playback for the first video immediately after ref registers
-                              if (index === 0 && !initialActivationDone.current) {
-                                console.log('[Vizo] First video registered, triggering initial playback');
-                                // Use minimal delay to ensure the ref is fully registered
-                                setTimeout(() => {
-                                  console.log('[Vizo] Executing delayed activateClip for first video');
-                                  activateClip(0);
-                                  initialActivationDone.current = true;
-                                }, 50);
-                              }
                             }
                           }}
                           poster={vizo.thumbnailUrl || undefined}
@@ -1781,6 +1769,20 @@ export default function Vizo() {
                           preload="auto"
                           autoPlay={index === currentIndex}
                           onClick={() => handleVideoClick(vizo.id)}
+                          onLoadedMetadata={(e) => {
+                            // When metadata loads, mark video ready and trigger playback for current index
+                            setVideoReadyStates(prev => new Set(prev).add(vizo.id));
+                            
+                            // Auto-play the first reel on initial load or current reel on scroll
+                            if (index === currentIndex && index < 3) {
+                              const videoEl = e.currentTarget as HTMLVideoElement;
+                              if (videoEl.paused) {
+                                videoEl.play().catch((err) => {
+                                  console.log('[Vizo] Autoplay blocked:', err.name);
+                                });
+                              }
+                            }
+                          }}
                           onCanPlay={() => {
                             // Mark video as ready when it can play - blur overlay will fade away
                             setVideoReadyStates(prev => new Set(prev).add(vizo.id));
@@ -1789,10 +1791,6 @@ export default function Vizo() {
                               newSet.delete(vizo.id);
                               return newSet;
                             });
-                          }}
-                          onLoadedMetadata={() => {
-                            // Ensure video is in ready state when metadata loads
-                            setVideoReadyStates(prev => new Set(prev).add(vizo.id));
                           }}
                           onWaiting={() => {
                             // Show loading spinner when video is buffering
