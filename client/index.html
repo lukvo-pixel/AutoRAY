@@ -9,6 +9,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+      // Fix Vite HMR for Replit environment
+      window.__HMR_CONFIG__ = {
+        protocol: 'wss',
+        host: window.location.hostname,
+        port: 443,
+        base: '/',
+        timeout: 5000,
+        overlay: false
+      };
+      // Suppress unhandled HMR errors
+      window.addEventListener('unhandledrejection', (e) => {
+        if (e.reason && typeof e.reason === 'object' && 
+            e.reason.message && e.reason.message.includes('localhost:undefined')) {
+          e.preventDefault();
+        }
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
