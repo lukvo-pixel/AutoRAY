@@ -10,7 +10,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
-      // Fix Vite HMR for Replit environment
+      // Suppress Vite HMR errors in Replit environment
+      const originalWS = window.WebSocket;
+      window.WebSocket = class WebSocketWrapper extends originalWS {
+        constructor(url, ...args) {
+          if (typeof url === 'string' && url.includes('localhost:undefined')) {
+            console.debug('[HMR] Skipping invalid HMR URL:', url);
+            // Return a no-op WebSocket
+            const noop = () => {};
+            return { onopen: noop, onmessage: noop, onerror: noop, onclose: noop, send: noop, close: noop, readyState: 3 };
+          }
+          try {
+            return super(url, ...args);
+          } catch (e) {
+            console.debug('[HMR] WebSocket error:', e.message);
+            return { onopen: () => {}, onmessage: () => {}, onerror: () => {}, onclose: () => {}, send: () => {}, close: () => {}, readyState: 3 };
+          }
+        }
+      };
       window.__HMR_CONFIG__ = {
         protocol: 'wss',
         host: window.location.hostname,
@@ -19,13 +36,6 @@
         timeout: 5000,
         overlay: false
       };
-      // Suppress unhandled HMR errors
-      window.addEventListener('unhandledrejection', (e) => {
-        if (e.reason && typeof e.reason === 'object' && 
-            e.reason.message && e.reason.message.includes('localhost:undefined')) {
-          e.preventDefault();
-        }
-      });
     </script>
   </head>
   <body>
