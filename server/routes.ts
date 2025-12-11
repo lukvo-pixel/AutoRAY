@@ -3190,18 +3190,20 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      // Fetch recent maintenance records to calculate health impact
-      const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+      // NON-BLOCKING: Trigger background updates WITHOUT waiting
+      // These run in the background after response is sent
+      Promise.all([
+        (async () => {
+          const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+          // Run expensive calculation in background
+          buildSystemHealthForVehicle(vehicle, maintenanceRecords)
+            .catch(error => console.error("Background health calculation failed:", error));
+        })(),
+        orchestratePredictions(userId, vehicleId)
+          .catch(error => console.error("Background prediction update failed:", error)),
+      ]).catch(error => console.error("Background tasks failed:", error));
 
-      // Trigger prediction generation to ensure fresh L4 risk-based predictions + AI engines
-      orchestratePredictions(userId, vehicleId)
-        .catch(error => console.error("Background prediction update failed:", error));
-
-      // NEW: Use enhanced system health model with NHTSA + mileage/age calculations
-      const enhancedHealthData = await buildSystemHealthForVehicle(vehicle, maintenanceRecords);
-      const legacyFormatHealth = convertToLegacyFormat(enhancedHealthData);
-      
-      // Fetch stored health scores from database (boosted by maintenance)
+      // FAST PATH: Return immediately with stored health scores
       const storedHealthScores = await storage.getAllSystemHealthScores(vehicleId);
       const storedHealthMap: Record<string, number> = {};
       storedHealthScores.forEach(score => {
@@ -3209,25 +3211,45 @@ You behave EXACTLY like a real professional mechanic.
           storedHealthMap[score.systemName] = score.healthScore;
         }
       });
-      
-      // Merge calculated and stored values - use MAX of both (stored boost takes precedence if higher)
-      const systemHealth = legacyFormatHealth.map((data: any) => {
-        const storedScore = storedHealthMap[data.system];
-        const calculatedScore = data.score;
-        // Use stored score if it exists and is higher, otherwise use calculated
-        const finalScore = storedScore !== undefined ? Math.max(storedScore, calculatedScore) : calculatedScore;
-        return {
-          systemName: data.system,
-          healthScore: Math.min(100, finalScore),
-          confidence: data.confidence as "high" | "medium" | "low",
-          description: data.description,
-          dataMode: data.dataMode,
-          healthRange: data.healthRange,
-          confidenceStars: data.confidenceStars,
-        };
-      });
-      
-      // Set no-cache headers to ensure fresh data
+
+      // If we have stored scores, use them. Otherwise generate quick baseline
+      if (Object.keys(storedHealthMap).length > 0) {
+        // Use existing stored scores
+        const systemHealth = Object.entries(storedHealthMap).map(([systemName, score]) => ({
+          systemName,
+          healthScore: Math.min(100, score),
+          confidence: "high" as const,
+          description: SYSTEM_DESCRIPTIONS[systemName] || "Vehicle system",
+          dataMode: "stored",
+        }));
+        
+        res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        return res.json(systemHealth);
+      }
+
+      // Fallback: Generate quick baseline without expensive calculation
+      const currentYear = new Date().getFullYear();
+      const vehicleAge = currentYear - vehicle.year;
+      const mileage = vehicle.currentMileage || 0;
+      const agePenalty = Math.min(vehicleAge * 2, 20);
+      const mileagePenalty = Math.min((mileage / 10000) * 1.5, 30);
+
+      const calculateQuickScore = (systemDegradeFactor: number): number => {
+        const baseScore = 95;
+        const degradation = (agePenalty + mileagePenalty) * systemDegradeFactor;
+        return Math.max(40, Math.min(95, baseScore - degradation));
+      };
+
+      const systemHealth = [
+        { systemName: "Engine", healthScore: calculateQuickScore(1.0), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Engine"] || "Engine system" },
+        { systemName: "Brakes", healthScore: calculateQuickScore(1.1), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Brakes"] || "Brake system" },
+        { systemName: "Transmission", healthScore: calculateQuickScore(0.9), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Transmission"] || "Transmission system" },
+        { systemName: "Tires", healthScore: calculateQuickScore(1.2), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Tires"] || "Tire system" },
+        { systemName: "Cooling", healthScore: calculateQuickScore(0.8), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Cooling"] || "Cooling system" },
+        { systemName: "Electrical", healthScore: calculateQuickScore(0.9), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Electrical"] || "Electrical system" },
+        { systemName: "Suspension", healthScore: calculateQuickScore(1.0), confidence: "medium" as const, description: SYSTEM_DESCRIPTIONS["Suspension"] || "Suspension system" },
+      ];
+
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.json(systemHealth);
     } catch (error) {
