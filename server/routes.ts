@@ -9,7 +9,7 @@ import { eq, desc, and, or, lt, gt, gte, lte, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
-import { calculateSystemHealthScores } from "./system-health-calculator";
+import { calculateSystemHealthScores, SYSTEM_DESCRIPTIONS } from "./system-health-calculator";
 import { buildSystemHealthForVehicle, convertToLegacyFormat } from "./services/systemHealthModel";
 import { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts, estimateResaleValue } from "./analysis-core";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
