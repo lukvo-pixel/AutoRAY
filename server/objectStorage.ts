@@ -1,33 +1,41 @@
 import { Storage, File } from "@google-cloud/storage";
 import { Response } from "express";
 import { randomUUID } from "crypto";
+import type { ObjectAclPolicy } from "./objectAcl";
 import {
-  ObjectAclPolicy,
   ObjectPermission,
-  canAccessObject,
-  getObjectAclPolicy,
-  setObjectAclPolicy,
+  canAccessObject as canAccessObjectAcl,
+  getObjectAclPolicy as getObjectAclPolicyAcl,
+  setObjectAclPolicy as setObjectAclPolicyAcl,
 } from "./objectAcl";
 
-const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
+// Initialize Google Cloud Storage client
+// For local/non-Replit environments, uses GOOGLE_APPLICATION_CREDENTIALS or explicit config
+let storageClient: Storage;
 
-export const objectStorageClient = new Storage({
-  credentials: {
-    audience: "replit",
-    subject_token_type: "access_token",
-    token_url: `${REPLIT_SIDECAR_ENDPOINT}/token`,
-    type: "external_account",
-    credential_source: {
-      url: `${REPLIT_SIDECAR_ENDPOINT}/credential`,
-      format: {
-        type: "json",
-        subject_token_field_name: "access_token",
-      },
-    },
-    universe_domain: "googleapis.com",
-  },
-  projectId: "",
-});
+function getStorageClient(): Storage {
+  if (!storageClient) {
+    if (process.env.GCS_SERVICE_ACCOUNT_KEY) {
+      // Parse JSON credentials from environment variable
+      const credentials = JSON.parse(process.env.GCS_SERVICE_ACCOUNT_KEY);
+      storageClient = new Storage({
+        credentials,
+        projectId: credentials.project_id,
+      });
+    } else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+      // Use file-based credentials
+      storageClient = new Storage();
+    } else {
+      // Fallback to default credentials (works in GCP environments)
+      storageClient = new Storage();
+    }
+  }
+  return storageClient;
+}
+
+export const objectStorageClient = {
+  bucket: (name: string) => getStorageClient().bucket(name),
+};
 
 export class ObjectNotFoundError extends Error {
   constructor() {
@@ -51,10 +59,10 @@ export class ObjectStorageService {
       )
     );
     if (paths.length === 0) {
-      throw new Error(
-        "PUBLIC_OBJECT_SEARCH_PATHS not set. Create a bucket in 'Object Storage' " +
-          "tool and set PUBLIC_OBJECT_SEARCH_PATHS env var (comma-separated paths)."
+      console.warn(
+        "PUBLIC_OBJECT_SEARCH_PATHS not set. Object storage features may not work."
       );
+      return [];
     }
     return paths;
   }
@@ -62,35 +70,24 @@ export class ObjectStorageService {
   getPrivateObjectDir(): string {
     const dir = process.env.PRIVATE_OBJECT_DIR || "";
     if (!dir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
+      console.warn(
+        "PRIVATE_OBJECT_DIR not set. Private object storage features may not work."
       );
     }
     return dir;
   }
 
-  /**
-   * Normalize PRIVATE_OBJECT_DIR by removing:
-   * 1. /objects/ façade prefix if present
-   * 2. Leading slash
-   * 3. Trailing slash
-   * This ensures parseObjectPath correctly identifies the bucket name.
-   */
   private normalizePrivateObjectDir(privateObjectDir: string): string {
     let normalized = privateObjectDir;
     
-    // Strip /objects/ prefix if it exists
     if (normalized.startsWith("/objects/")) {
       normalized = normalized.slice("/objects/".length);
     }
     
-    // Remove leading slash
     if (normalized.startsWith("/")) {
       normalized = normalized.slice(1);
     }
     
-    // Remove trailing slash
     if (normalized.endsWith("/")) {
       normalized = normalized.slice(0, -1);
     }
@@ -99,10 +96,13 @@ export class ObjectStorageService {
   }
 
   async searchPublicObject(filePath: string): Promise<File | null> {
-    for (const searchPath of this.getPublicObjectSearchPaths()) {
+    const searchPaths = this.getPublicObjectSearchPaths();
+    if (searchPaths.length === 0) return null;
+    
+    for (const searchPath of searchPaths) {
       const fullPath = `${searchPath}/${filePath}`;
       const { bucketName, objectName } = parseObjectPath(fullPath);
-      const bucket = objectStorageClient.bucket(bucketName);
+      const bucket = getStorageClient().bucket(bucketName);
       const file = bucket.file(objectName);
       const [exists] = await file.exists();
       if (exists) {
@@ -112,205 +112,229 @@ export class ObjectStorageService {
     return null;
   }
 
-  async downloadObject(file: File, res: Response, cacheTtlSec: number = 3600) {
-    try {
-      const [metadata] = await file.getMetadata();
-      const aclPolicy = await getObjectAclPolicy(file);
-      const isPublic = aclPolicy?.visibility === "public";
-      res.set({
-        "Content-Type": metadata.contentType || "application/octet-stream",
-        "Content-Length": metadata.size,
-        "Cache-Control": `${
-          isPublic ? "public" : "private"
-        }, max-age=${cacheTtlSec}`,
-      });
-
-      const stream = file.createReadStream();
-      stream.on("error", (err) => {
-        console.error("Stream error:", err);
-        if (!res.headersSent) {
-          res.status(500).json({ error: "Error streaming file" });
-        }
-      });
-      stream.pipe(res);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      if (!res.headersSent) {
-        res.status(500).json({ error: "Error downloading file" });
-      }
-    }
+  async getPublicObjectUrl(filePath: string): Promise<string | null> {
+    const file = await this.searchPublicObject(filePath);
+    if (!file) return null;
+    return file.publicUrl();
   }
 
-  async getObjectEntityUploadURL(): Promise<{ uploadURL: string; fileURL: string }> {
-    const privateObjectDir = this.getPrivateObjectDir();
-    if (!privateObjectDir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
+  async streamPublicObject(filePath: string, res: Response): Promise<void> {
+    const file = await this.searchPublicObject(filePath);
+    if (!file) {
+      throw new ObjectNotFoundError();
     }
 
-    const objectId = randomUUID();
-    
-    // Normalize the private object directory for consistent path handling
-    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
-    
-    const fullPath = `${normalizedPrivateDir}/uploads/${objectId}`;
-    const { bucketName, objectName } = parseObjectPath(fullPath);
+    const [metadata] = await file.getMetadata();
+    if (metadata.contentType) {
+      res.setHeader("Content-Type", metadata.contentType);
+    }
+    if (metadata.size) {
+      res.setHeader("Content-Length", metadata.size.toString());
+    }
 
-    const uploadURL = await signObjectURL({
-      bucketName,
-      objectName,
-      method: "PUT",
-      ttlSec: 900,
+    file.createReadStream().pipe(res);
+  }
+
+  async uploadPrivateObject(
+    userId: string,
+    fileName: string,
+    buffer: Buffer,
+    contentType: string
+  ): Promise<string> {
+    const privateDir = this.getPrivateObjectDir();
+    if (!privateDir) {
+      throw new Error("Private object storage not configured");
+    }
+    
+    const normalizedDir = this.normalizePrivateObjectDir(privateDir);
+    const uniqueFileName = `${randomUUID()}-${fileName}`;
+    const objectPath = `${normalizedDir}/${userId}/${uniqueFileName}`;
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
+
+    await file.save(buffer, {
+      metadata: {
+        contentType,
+      },
     });
-    
-    // Strip the normalized privateObjectDir prefix to get the relative path
-    // fullPath is: normalizedPrivateDir + "/uploads/" + objectId
-    // We want: "uploads/" + objectId
-    let relativePath = fullPath.slice(normalizedPrivateDir.length);
-    // Remove leading slash if present
-    if (relativePath.startsWith("/")) {
-      relativePath = relativePath.slice(1);
-    }
-    
-    const fileURL = `/objects/${relativePath}`;
-    
-    return { uploadURL, fileURL };
+
+    return objectPath;
   }
 
-  async getObjectEntityFile(objectPath: string): Promise<File> {
-    if (!objectPath.startsWith("/objects/")) {
-      throw new ObjectNotFoundError();
-    }
+  async getPrivateObjectSignedUrl(objectPath: string): Promise<string> {
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
 
-    const parts = objectPath.slice(1).split("/");
-    if (parts.length < 2) {
-      throw new ObjectNotFoundError();
-    }
+    const [url] = await file.getSignedUrl({
+      action: "read",
+      expires: Date.now() + 60 * 60 * 1000, // 1 hour
+    });
 
-    const entityId = parts.slice(1).join("/");
-    const privateObjectDir = this.getPrivateObjectDir();
-    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
-    const objectEntityPath = `${normalizedPrivateDir}/${entityId}`;
-    const { bucketName, objectName } = parseObjectPath(objectEntityPath);
-    const bucket = objectStorageClient.bucket(bucketName);
-    const objectFile = bucket.file(objectName);
-    const [exists] = await objectFile.exists();
+    return url;
+  }
+
+  async deletePrivateObject(objectPath: string): Promise<void> {
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
+
+    await file.delete({ ignoreNotFound: true });
+  }
+
+  async getPrivateObject(objectPath: string): Promise<Buffer> {
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
+
+    const [exists] = await file.exists();
     if (!exists) {
       throw new ObjectNotFoundError();
     }
-    return objectFile;
+
+    const [content] = await file.download();
+    return content;
   }
 
-  normalizeObjectEntityPath(rawPath: string): string {
-    if (!rawPath.startsWith("https://storage.googleapis.com/")) {
-      return rawPath;
+  async streamPrivateObject(objectPath: string, res: Response): Promise<void> {
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
+
+    const [exists] = await file.exists();
+    if (!exists) {
+      throw new ObjectNotFoundError();
     }
 
-    const url = new URL(rawPath);
-    const rawObjectPath = url.pathname; // e.g., "/bucket-name/private/uploads/<id>"
+    const [metadata] = await file.getMetadata();
+    if (metadata.contentType) {
+      res.setHeader("Content-Type", metadata.contentType);
+    }
+    if (metadata.size) {
+      res.setHeader("Content-Length", metadata.size.toString());
+    }
 
-    const privateObjectDir = this.getPrivateObjectDir();
-    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
+    file.createReadStream().pipe(res);
+  }
+
+  async getSignedUploadUrl(
+    userId: string,
+    fileName: string,
+    contentType: string
+  ): Promise<{ signedUrl: string; objectPath: string }> {
+    const privateDir = this.getPrivateObjectDir();
+    if (!privateDir) {
+      throw new Error("Private object storage not configured");
+    }
     
-    // Ensure normalized directory has leading slash for comparison with pathname
-    const objectEntityDir = `/${normalizedPrivateDir}/`;
+    const normalizedDir = this.normalizePrivateObjectDir(privateDir);
+    const uniqueFileName = `${randomUUID()}-${fileName}`;
+    const objectPath = `${normalizedDir}/${userId}/${uniqueFileName}`;
+    const { bucketName, objectName } = parseObjectPath(objectPath);
+    
+    const bucket = getStorageClient().bucket(bucketName);
+    const file = bucket.file(objectName);
 
-    if (!rawObjectPath.startsWith(objectEntityDir)) {
-      return rawObjectPath;
-    }
+    const [signedUrl] = await file.getSignedUrl({
+      action: "write",
+      expires: Date.now() + 15 * 60 * 1000, // 15 minutes
+      contentType,
+    });
 
-    const entityId = rawObjectPath.slice(objectEntityDir.length);
-    return `/objects/${entityId}`;
+    return { signedUrl, objectPath };
+  }
+
+  // Backward compatibility methods (aliased to standard methods)
+  async getObjectEntityUploadURL(
+    userId: string,
+    fileName: string,
+    contentType: string,
+    isPublic: boolean = false
+  ): Promise<{ signedUrl: string; objectPath: string }> {
+    return this.getSignedUploadUrl(userId, fileName, contentType);
+  }
+
+  normalizeObjectEntityPath(path: string): string {
+    return path.startsWith("/") ? path.slice(1) : path;
   }
 
   async trySetObjectEntityAclPolicy(
-    rawPath: string,
-    aclPolicy: ObjectAclPolicy
-  ): Promise<string> {
-    const normalizedPath = this.normalizeObjectEntityPath(rawPath);
-    if (!normalizedPath.startsWith("/")) {
-      return normalizedPath;
+    objectPath: string,
+    policy: ObjectAclPolicy
+  ): Promise<void> {
+    try {
+      const file = await this.getObjectEntityFile(objectPath);
+      if (file) {
+        await setObjectAclPolicyAcl(file, policy);
+      }
+    } catch (error) {
+      console.warn("Failed to set ACL policy:", error);
     }
-
-    const objectFile = await this.getObjectEntityFile(normalizedPath);
-    await setObjectAclPolicy(objectFile, aclPolicy);
-    return normalizedPath;
   }
 
-  async canAccessObjectEntity({
-    userId,
-    objectFile,
-    requestedPermission,
-  }: {
-    userId?: string;
-    objectFile: File;
-    requestedPermission?: ObjectPermission;
-  }): Promise<boolean> {
-    return canAccessObject({
-      userId,
-      objectFile,
-      requestedPermission: requestedPermission ?? ObjectPermission.READ,
-    });
-  }
-}
-
-function parseObjectPath(path: string): {
-  bucketName: string;
-  objectName: string;
-} {
-  if (!path.startsWith("/")) {
-    path = `/${path}`;
-  }
-  const pathParts = path.split("/");
-  if (pathParts.length < 3) {
-    throw new Error("Invalid path: must contain at least a bucket name");
-  }
-
-  const bucketName = pathParts[1];
-  const objectName = pathParts.slice(2).join("/");
-
-  return {
-    bucketName,
-    objectName,
-  };
-}
-
-async function signObjectURL({
-  bucketName,
-  objectName,
-  method,
-  ttlSec,
-}: {
-  bucketName: string;
-  objectName: string;
-  method: "GET" | "PUT" | "DELETE" | "HEAD";
-  ttlSec: number;
-}): Promise<string> {
-  const request = {
-    bucket_name: bucketName,
-    object_name: objectName,
-    method,
-    expires_at: new Date(Date.now() + ttlSec * 1000).toISOString(),
-  };
-  const response = await fetch(
-    `${REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(request),
+  async getObjectEntityFile(objectPath: string): Promise<File | null> {
+    try {
+      const { bucketName, objectName } = parseObjectPath(objectPath);
+      const bucket = getStorageClient().bucket(bucketName);
+      const file = bucket.file(objectName);
+      const [exists] = await file.exists();
+      return exists ? file : null;
+    } catch {
+      return null;
     }
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to sign object URL, errorcode: ${response.status}, ` +
-        `make sure you're running on Replit`
-    );
   }
 
-  const { signed_url: signedURL } = await response.json();
-  return signedURL;
+  async canAccessObjectEntity(
+    objectPath: string,
+    userId: string,
+    permission: ObjectPermission
+  ): Promise<boolean> {
+    try {
+      const file = await this.getObjectEntityFile(objectPath);
+      if (!file) return false;
+      return canAccessObjectAcl({ objectFile: file, userId, requestedPermission: permission });
+    } catch {
+      return false;
+    }
+  }
+
+  async downloadObject(objectPath: string): Promise<Buffer> {
+    return this.getPrivateObject(objectPath);
+  }
 }
+
+function parseObjectPath(path: string): { bucketName: string; objectName: string } {
+  const normalizedPath = path.startsWith("/") ? path.slice(1) : path;
+  const segments = normalizedPath.split("/");
+  
+  if (segments.length < 2) {
+    throw new Error(`Invalid object path: ${path}`);
+  }
+  
+  const bucketName = segments[0];
+  const objectName = segments.slice(1).join("/");
+  
+  return { bucketName, objectName };
+}
+
+// Re-export ACL utilities with wrapper functions for path-based access
+export async function canAccessObject(objectPath: string, userId: string, permission: ObjectPermission): Promise<boolean> {
+  const service = new ObjectStorageService();
+  return service.canAccessObjectEntity(objectPath, userId, permission);
+}
+
+export async function getObjectAclPolicy(objectPath: string): Promise<ObjectAclPolicy | null> {
+  const service = new ObjectStorageService();
+  const file = await service.getObjectEntityFile(objectPath);
+  if (!file) return null;
+  return getObjectAclPolicyAcl(file);
+}
+
+export async function setObjectAclPolicy(objectPath: string, policy: ObjectAclPolicy): Promise<void> {
+  const service = new ObjectStorageService();
+  await service.trySetObjectEntityAclPolicy(objectPath, policy);
+}
+
+export { ObjectAclPolicy, ObjectPermission };

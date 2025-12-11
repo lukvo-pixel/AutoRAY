@@ -1,4 +1,4 @@
-// Database schema following javascript_log_in_with_replit and javascript_database blueprints
+// Database schema for AutoRAY
 import { sql, relations } from 'drizzle-orm';
 import {
   boolean,
@@ -144,7 +144,7 @@ export const WARNING_LIGHT_DEFINITIONS: WarningLightDefinition[] = [
   { id: "transmission_cool", name: "Transmission Cool Down", category: "lighting", group: "Transmission", icon: "Thermometer", meaning: "Transmission temperature monitoring active", commonCauses: ["Normal operation", "Recent towing", "Heavy driving", "Thermal management"], severity: 1, safetyLevel: "normal", recommendedAction: "Informational. Allow transmission to cool. Reduces power until cooled. Normal after towing.", affectsSystem: "Transmission System" },
 ];
 
-// Session storage table (required for Replit Auth)
+// Session storage table
 export const sessions = pgTable(
   "sessions",
   {
@@ -155,14 +155,16 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (required for Replit Auth)
+// User storage table
 export const users: any = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
+  passwordHash: varchar("password_hash"),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   username: varchar("username", { length: 50 }).unique(),
   profileImage: varchar("profile_image"),
+  profileImageUrl: varchar("profile_image_url"),
   role: varchar("role", { length: 50 }),
   phoneNumber: varchar("phone_number", { length: 20 }),
   workEmail: varchar("work_email", { length: 255 }),

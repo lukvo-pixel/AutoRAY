@@ -1,9 +1,9 @@
-// API routes following javascript_log_in_with_replit blueprint
+// API routes for AutoRAY
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./auth";
 import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews, insertNotificationSchema } from "@shared/schema";
 import { eq, desc, and, or, lt, gt, gte, lte, ilike } from "drizzle-orm";
 import { z } from "zod";

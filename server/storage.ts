@@ -1,4 +1,4 @@
-// Storage layer following javascript_database and javascript_log_in_with_replit blueprints
+// Storage layer for AutoRAY
 import {
   users,
   vehicles,
@@ -378,7 +378,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
+  async upsertUser(userData: UpsertUser & { passwordHash?: string }): Promise<User> {
     // Initialize array fields if not present
     const dataWithArrays = {
       ...userData,
@@ -400,6 +400,8 @@ export class DatabaseStorage implements IStorage {
           lastName: userData.lastName,
           email: userData.email,
           profileImage: userData.profileImage,
+          profileImageUrl: (userData as any).profileImageUrl,
+          passwordHash: (userData as any).passwordHash,
           pending_requests: dataWithArrays.pending_requests as any,
           sent_requests: dataWithArrays.sent_requests as any,
           friends: dataWithArrays.friends as any,
