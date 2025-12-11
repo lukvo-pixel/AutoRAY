@@ -16,15 +16,22 @@
         constructor(url, ...args) {
           if (typeof url === 'string' && url.includes('localhost:undefined')) {
             console.debug('[HMR] Skipping invalid HMR URL:', url);
-            // Return a no-op WebSocket
-            const noop = () => {};
-            return { onopen: noop, onmessage: noop, onerror: noop, onclose: noop, send: noop, close: noop, readyState: 3 };
+            // Return a mock WebSocket with EventTarget API
+            const mock = new EventTarget();
+            mock.send = () => {};
+            mock.close = () => {};
+            mock.readyState = 3;
+            return mock;
           }
           try {
             return super(url, ...args);
           } catch (e) {
             console.debug('[HMR] WebSocket error:', e.message);
-            return { onopen: () => {}, onmessage: () => {}, onerror: () => {}, onclose: () => {}, send: () => {}, close: () => {}, readyState: 3 };
+            const mock = new EventTarget();
+            mock.send = () => {};
+            mock.close = () => {};
+            mock.readyState = 3;
+            return mock;
           }
         }
       };

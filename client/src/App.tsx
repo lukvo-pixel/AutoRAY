@@ -401,7 +401,19 @@ function AppContent() {
     "--sidebar-width-icon": "3rem",
   };
 
-  if (isLoading || !isAuthenticated) {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-900 to-black">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-12 h-12 text-cyan-400 animate-spin" />
+          <p className="text-white/60">Loading AutoRAY...</p>
+        </div>
+        <Toaster />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
     return (
       <>
         <Toaster />
